@@ -1,0 +1,38 @@
+.emailCard {
+    position: relative;
+    padding: 20px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    width: fit-content;
+    transition: box-shadow 0.3s ease-in-out, transform 0.3s ease-in-out;
+    cursor: pointer;
+}
+
+.emailCard h2 {
+    margin: 0;
+    padding: 0;
+    font-size: 16px;
+}
+
+.emailCard:hover {
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    transition: box-shadow 0.3s ease-in-out;
+    transform: translateY(-2px);
+}
+
+.deleteButton {
+    position: absolute;
+    top: 0px;
+    right: 0px;
+    background: transparent;
+    border: none;
+    font-size: 18px;
+    line-height: 1;
+    cursor: pointer;
+    color: #999;
+    padding: 4px 8px;
+}
+
+.deleteButton:hover {
+    color: #b71c1c;
+}

@@ -1,0 +1,41 @@
+.blockWrapper {
+    margin-bottom: 4px;
+}
+
+.blockItem {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    background: white;
+    border: 1px solid #eee;
+}
+
+.blockItem:hover {
+    background: #f7f7f7;
+}
+
+.selected {
+    background: #e3f2fd;
+    border-color: #90caf9;
+}
+
+.dragHandle {
+    cursor: grab;
+    color: #aaa;
+    touch-action: none;
+}
+
+.blockLabel {
+    flex: 1;
+    font-size: 14px;
+}
+
+.imageList {
+    margin-top: 4px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}

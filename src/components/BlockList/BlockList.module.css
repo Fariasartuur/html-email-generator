@@ -1,0 +1,29 @@
+.blockList {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 12px;
+    height: 100%;
+    overflow-y: auto;
+}
+
+.addBlockButtons {
+    display: flex;
+    gap: 8px;
+    margin-top: 12px;
+}
+
+.addBlockButton {
+    flex: 1;
+    padding: 10px;
+    border: 1px dashed #ccc;
+    border-radius: 8px;
+    background: transparent;
+    cursor: pointer;
+    color: #666;
+    font-size: 13px;
+}
+
+.addBlockButton:hover {
+    background: #f7f7f7;
+}

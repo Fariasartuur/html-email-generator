@@ -1,0 +1,34 @@
+.imageItem {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 10px;
+    margin-left: 20px;
+    border-radius: 6px;
+    cursor: pointer;
+    background: #fafafa;
+    font-size: 13px;
+}
+
+.imageItem:hover {
+    background: #f0f0f0;
+}
+
+.selected {
+    background: #e3f2fd;
+    outline: 1px solid #90caf9;
+}
+
+.dragHandle {
+    cursor: grab;
+    color: #aaa;
+    font-size: 14px;
+    touch-action: none;
+}
+
+.imageName {
+    flex: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
