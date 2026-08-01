@@ -4,20 +4,21 @@ import {
   signIn as driveSignIn,
   signOut as driveSignOut,
   isSignedIn as driveIsSignedIn,
-  trySilentSignIn,
 } from "../services/googleDrive";
 
 /**
  * useGoogleAuth
  *
  * Hook responsável por expor o estado de autenticação do Google Drive para a UI.
- * Inicializa o GIS automaticamente ao montar, e expõe login/logout.
  *
- * Estados possíveis:
- * - status: "initializing" | "ready" | "signing-in" | "signed-in" | "error"
+ * No bootstrap, initGoogleAuth() cuida de dois casos:
+ * - Se a URL tiver "?code=" (retorno do redirect do Google), troca por tokens.
+ * - Senão, tenta restaurar a sessão a partir do refresh_token salvo em localStorage.
+ *
+ * signIn() redireciona a página inteira para o Google (não é mais um popup).
  */
 export function useGoogleAuth() {
-  const [status, setStatus] = useState("initializing");
+  const [status, setStatus] = useState("initializing"); // initializing | ready | signed-in | error
   const [error, setError] = useState(null);
 
   useEffect(() => {
@@ -25,22 +26,9 @@ export function useGoogleAuth() {
 
     async function bootstrap() {
       try {
-        await initGoogleAuth();
+        const signedIn = await initGoogleAuth();
         if (cancelled) return;
-
-        // Tenta reautenticar silenciosamente (sem popup) antes de pedir
-        // para o usuário clicar em "Entrar". Se falhar, cai no estado
-        // "ready" normal e o usuário precisa clicar manualmente.
-        try {
-          await trySilentSignIn();
-          if (cancelled) return;
-          setStatus("signed-in");
-          return;
-        } catch {
-          // Sem sessão válida ainda — segue fluxo normal, sem tratar como erro.
-        }
-
-        setStatus("ready");
+        setStatus(signedIn ? "signed-in" : "ready");
       } catch (err) {
         if (cancelled) return;
         setError(err.message);
@@ -55,16 +43,10 @@ export function useGoogleAuth() {
     };
   }, []);
 
-  const signIn = useCallback(async () => {
-    setStatus("signing-in");
-    setError(null);
-    try {
-      await driveSignIn();
-      setStatus("signed-in");
-    } catch (err) {
-      setError(err.message);
-      setStatus("ready"); // volta pro estado "ready" pra permitir tentar de novo
-    }
+  const signIn = useCallback(() => {
+    // Redireciona a página inteira — não retorna nada, o fluxo continua
+    // após o redirect de volta do Google (tratado no próximo mount do app).
+    driveSignIn();
   }, []);
 
   const signOut = useCallback(() => {
@@ -76,7 +58,7 @@ export function useGoogleAuth() {
     status,
     error,
     isSignedIn: status === "signed-in" && driveIsSignedIn(),
-    isLoading: status === "initializing" || status === "signing-in",
+    isLoading: status === "initializing",
     signIn,
     signOut,
   };

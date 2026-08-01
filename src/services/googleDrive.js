@@ -2,14 +2,20 @@
  * googleDrive.js
  *
  * Service responsável por:
- * - Autenticação via Google Identity Services (GIS), fluxo de token client-side
- * - CRUD de projetos (arquivos JSON) numa pasta "EmailBuilder/" no Drive do usuário
+ * - Autenticação via Google OAuth Authorization Code flow (redireciona para
+ *   o Google, volta com um "code", troca por tokens via a serverless function
+ *   /api/auth/token — necessária porque essa troca exige o client secret,
+ *   que nunca pode ficar no frontend).
+ * - CRUD de projetos (arquivos JSON) numa pasta "EmailBuilder/" no Drive do usuário.
  *
  * Escopo usado: https://www.googleapis.com/auth/drive.file
  * (só permite acesso a arquivos criados/abertos pelo próprio app — nunca ao Drive inteiro)
  *
- * Não guarda client secret nenhum: o Client ID é público por design do OAuth para SPAs.
- * O access token fica em memória (variável do módulo), nunca em localStorage.
+ * Persistência da sessão: o refresh_token é guardado em localStorage (não é
+ * mais um segredo perigoso sozinho — só funciona combinado com o client
+ * secret, que fica só no servidor). O access_token de curta duração (~1h)
+ * fica só em memória, e é renovado automaticamente via refresh_token quando
+ * expira ou quando uma chamada ao Drive retorna 401.
  */
 
 const CLIENT_ID = import.meta.env.VITE_GOOGLE_CLIENT_ID;
@@ -17,38 +23,50 @@ const SCOPES = "https://www.googleapis.com/auth/drive.file";
 const FOLDER_NAME = "EmailBuilder";
 const DRIVE_API_BASE = "https://www.googleapis.com/drive/v3";
 const DRIVE_UPLOAD_BASE = "https://www.googleapis.com/upload/drive/v3";
+const GOOGLE_AUTH_URL = "https://accounts.google.com/o/oauth2/v2/auth";
+const TOKEN_ENDPOINT = "/api/auth/token";
+const REFRESH_TOKEN_STORAGE_KEY = "emailbuilder_google_refresh_token";
 
-// ---- Estado interno do módulo (em memória, nunca persistido) ----
-let accessToken = null;
-let tokenClient = null;
+// ---- Estado interno do módulo ----
+let accessToken = null; // em memória, nunca persistido
+let accessTokenExpiresAt = 0; // timestamp (ms) de quando o access token expira
 let appFolderId = null; // cacheado após a primeira busca/criação
 
 // ---------------------------------------------------------------------------
 // Autenticação
 // ---------------------------------------------------------------------------
 
-/**
- * Carrega o script do Google Identity Services, se ainda não estiver carregado.
- */
-function loadGisScript() {
-  return new Promise((resolve, reject) => {
-    if (window.google?.accounts?.oauth2) {
-      resolve();
-      return;
-    }
-    const script = document.createElement("script");
-    script.src = "https://accounts.google.com/gsi/client";
-    script.async = true;
-    script.defer = true;
-    script.onload = () => resolve();
-    script.onerror = () => reject(new Error("Falha ao carregar o script do Google Identity Services"));
-    document.head.appendChild(script);
-  });
+function getRedirectUri() {
+  // Sempre a raiz do app — o front trata o retorno do OAuth lendo o
+  // parâmetro "code" da URL assim que a página carrega (ver initGoogleAuth).
+  return window.location.origin;
 }
 
 /**
- * Inicializa o cliente de token do GIS. Deve ser chamado uma vez, antes de qualquer
- * chamada à API do Drive (ex: no bootstrap do app, ou dentro do useGoogleAuth).
+ * Redireciona o navegador para a tela de consentimento do Google.
+ * Ao autorizar, o Google redireciona de volta para getRedirectUri() com
+ * um parâmetro "?code=..." na URL, tratado por initGoogleAuth().
+ */
+export function signIn() {
+  const params = new URLSearchParams({
+    client_id: CLIENT_ID,
+    redirect_uri: getRedirectUri(),
+    response_type: "code",
+    scope: SCOPES,
+    access_type: "offline", // necessário para receber refresh_token
+    prompt: "consent", // força tela de consentimento, garantindo refresh_token mesmo em logins repetidos
+  });
+
+  window.location.href = `${GOOGLE_AUTH_URL}?${params.toString()}`;
+}
+
+/**
+ * Deve ser chamado uma vez, no bootstrap do app (ex: dentro do useGoogleAuth).
+ * Verifica se a URL atual contém um "?code=" (retorno do fluxo de login) e,
+ * se sim, troca por tokens e limpa o "code" da URL. Também tenta restaurar
+ * a sessão a partir de um refresh_token salvo, se existir.
+ *
+ * @returns {Promise<boolean>} true se o usuário está autenticado ao final
  */
 export async function initGoogleAuth() {
   if (!CLIENT_ID) {
@@ -57,93 +75,118 @@ export async function initGoogleAuth() {
     );
   }
 
-  await loadGisScript();
+  const urlParams = new URLSearchParams(window.location.search);
+  const code = urlParams.get("code");
 
-  tokenClient = window.google.accounts.oauth2.initTokenClient({
-    client_id: CLIENT_ID,
-    scope: SCOPES,
-    callback: () => {}, // sobrescrito dinamicamente em signIn()
-  });
-}
-
-/**
- * Tenta obter um token silenciosamente, sem abrir popup — funciona se o
- * navegador já tiver uma sessão Google ativa e o usuário já tiver concedido
- * consentimento antes. Se falhar, quem chamou deve cair para signIn() normal.
- */
-export function trySilentSignIn() {
-  return new Promise((resolve, reject) => {
-    if (!tokenClient) {
-      reject(new Error("initGoogleAuth() precisa ser chamado antes de trySilentSignIn()."));
-      return;
-    }
-
-    tokenClient.callback = (response) => {
-      if (response.error) {
-        reject(new Error(response.error));
-        return;
-      }
-      accessToken = response.access_token;
-      resolve(accessToken);
-    };
-
-    // prompt: '' pede o token sem UI; se não houver sessão/consentimento
-    // válidos, o callback recebe um erro (ex: "interaction_required").
-    tokenClient.requestAccessToken({ prompt: "" });
-  });
-}
-
-/**
- * Inicia o fluxo de login (abre o popup de consentimento do Google).
- * Resolve com o access token quando o usuário concede acesso.
- */
-export function signIn() {
-  return new Promise((resolve, reject) => {
-    if (!tokenClient) {
-      reject(new Error("initGoogleAuth() precisa ser chamado antes de signIn()."));
-      return;
-    }
-
-    tokenClient.callback = (response) => {
-      if (response.error) {
-        reject(new Error(`Erro de autenticação: ${response.error}`));
-        return;
-      }
-      accessToken = response.access_token;
-      resolve(accessToken);
-    };
-
-    tokenClient.requestAccessToken({ prompt: "consent" });
-  });
-}
-
-/**
- * Revoga o token atual e limpa o estado em memória.
- */
-export function signOut() {
-  if (accessToken && window.google?.accounts?.oauth2) {
-    window.google.accounts.oauth2.revoke(accessToken, () => {});
+  if (code) {
+    await exchangeCodeForTokens(code);
+    // Remove o "code" da URL sem recarregar a página
+    urlParams.delete("code");
+    urlParams.delete("scope");
+    const newUrl =
+      window.location.pathname +
+      (urlParams.toString() ? `?${urlParams.toString()}` : "");
+    window.history.replaceState({}, "", newUrl);
+    return true;
   }
+
+  // Sem "code" na URL: tenta restaurar sessão a partir do refresh_token salvo
+  const savedRefreshToken = localStorage.getItem(REFRESH_TOKEN_STORAGE_KEY);
+  if (savedRefreshToken) {
+    try {
+      await refreshAccessToken(savedRefreshToken);
+      return true;
+    } catch {
+      // refresh_token inválido/expirado/revogado: limpa e exige novo login
+      localStorage.removeItem(REFRESH_TOKEN_STORAGE_KEY);
+      return false;
+    }
+  }
+
+  return false;
+}
+
+async function exchangeCodeForTokens(code) {
+  const res = await fetch(TOKEN_ENDPOINT, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      grant_type: "authorization_code",
+      code,
+      redirect_uri: getRedirectUri(),
+    }),
+  });
+
+  const data = await res.json();
+  if (!res.ok) {
+    throw new Error(data.error_description || data.error || "Falha ao autenticar com o Google.");
+  }
+
+  applyTokenResponse(data);
+
+  if (data.refresh_token) {
+    localStorage.setItem(REFRESH_TOKEN_STORAGE_KEY, data.refresh_token);
+  }
+}
+
+async function refreshAccessToken(refreshToken) {
+  const res = await fetch(TOKEN_ENDPOINT, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      grant_type: "refresh_token",
+      refresh_token: refreshToken,
+    }),
+  });
+
+  const data = await res.json();
+  if (!res.ok) {
+    throw new Error(data.error_description || data.error || "Falha ao renovar a sessão.");
+  }
+
+  applyTokenResponse(data);
+}
+
+function applyTokenResponse(data) {
+  accessToken = data.access_token;
+  // expires_in vem em segundos; guarda com uma margem de segurança de 60s
+  accessTokenExpiresAt = Date.now() + (data.expires_in - 60) * 1000;
+}
+
+/**
+ * Garante que existe um access_token válido antes de uma chamada ao Drive,
+ * renovando via refresh_token automaticamente se necessário.
+ */
+async function ensureValidAccessToken() {
+  if (accessToken && Date.now() < accessTokenExpiresAt) {
+    return;
+  }
+
+  const savedRefreshToken = localStorage.getItem(REFRESH_TOKEN_STORAGE_KEY);
+  if (!savedRefreshToken) {
+    throw new Error("Usuário não autenticado. Chame signIn() primeiro.");
+  }
+
+  await refreshAccessToken(savedRefreshToken);
+}
+
+export function signOut() {
   accessToken = null;
+  accessTokenExpiresAt = 0;
   appFolderId = null;
+  localStorage.removeItem(REFRESH_TOKEN_STORAGE_KEY);
 }
 
 export function isSignedIn() {
-  return Boolean(accessToken);
+  return Boolean(accessToken) || Boolean(localStorage.getItem(REFRESH_TOKEN_STORAGE_KEY));
 }
 
 // ---------------------------------------------------------------------------
 // Helpers internos
 // ---------------------------------------------------------------------------
 
-function ensureAuthenticated() {
-  if (!accessToken) {
-    throw new Error("Usuário não autenticado. Chame signIn() primeiro.");
-  }
-}
-
 async function driveFetch(url, options = {}) {
-  ensureAuthenticated();
+  await ensureValidAccessToken();
 
   const response = await fetch(url, {
     ...options,
@@ -152,6 +195,16 @@ async function driveFetch(url, options = {}) {
       Authorization: `Bearer ${accessToken}`,
     },
   });
+
+  if (response.status === 401) {
+    // Access token pode ter expirado entre a checagem e o uso (raro, mas
+    // possível). Tenta renovar uma vez e refaz a chamada.
+    const savedRefreshToken = localStorage.getItem(REFRESH_TOKEN_STORAGE_KEY);
+    if (savedRefreshToken) {
+      await refreshAccessToken(savedRefreshToken);
+      return driveFetch(url, options);
+    }
+  }
 
   if (!response.ok) {
     const errorBody = await response.text().catch(() => "");
@@ -183,7 +236,6 @@ async function getOrCreateAppFolder() {
     return appFolderId;
   }
 
-  // Não existe ainda: cria a pasta
   const createRes = await driveFetch(`${DRIVE_API_BASE}/files`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -201,11 +253,6 @@ async function getOrCreateAppFolder() {
 // CRUD de projetos
 // ---------------------------------------------------------------------------
 
-/**
- * Cria um novo projeto no Drive, dentro da pasta EmailBuilder/.
- * @param {object} project - objeto Project (sem driveFileId ainda)
- * @returns {Promise<string>} driveFileId do arquivo criado
- */
 export async function createProject(project) {
   const folderId = await getOrCreateAppFolder();
 
@@ -238,11 +285,6 @@ export async function createProject(project) {
   return data.id;
 }
 
-/**
- * Lista todos os projetos salvos (arquivos na pasta EmailBuilder/).
- * Retorna só metadata leve (id, nome, data de modificação) — não baixa o conteúdo.
- * @returns {Promise<Array<{id: string, name: string, modifiedTime: string}>>}
- */
 export async function listProjects() {
   const folderId = await getOrCreateAppFolder();
 
@@ -254,11 +296,6 @@ export async function listProjects() {
   return data.files || [];
 }
 
-/**
- * Carrega o conteúdo completo de um projeto.
- * @param {string} driveFileId
- * @returns {Promise<object>} objeto Project completo
- */
 export async function loadProject(driveFileId) {
   const res = await driveFetch(`${DRIVE_API_BASE}/files/${driveFileId}?alt=media`);
   return res.json();
@@ -266,11 +303,8 @@ export async function loadProject(driveFileId) {
 
 /**
  * Sobrescreve o conteúdo de um projeto existente e também atualiza o nome
- * do arquivo no Drive (metadado), já que o upload de mídia sozinho só
- * sobrescreve o conteúdo — o nome do arquivo precisa de uma chamada separada
- * ao endpoint de metadados.
- * @param {string} driveFileId
- * @param {object} project - objeto Project atualizado
+ * do arquivo no Drive (metadado) — o upload de mídia sozinho só sobrescreve
+ * o conteúdo, o nome do arquivo precisa de uma chamada separada.
  */
 export async function updateProject(driveFileId, project) {
   await driveFetch(`${DRIVE_UPLOAD_BASE}/files/${driveFileId}?uploadType=media`, {
@@ -286,10 +320,6 @@ export async function updateProject(driveFileId, project) {
   });
 }
 
-/**
- * Remove um projeto (move para a lixeira do Drive).
- * @param {string} driveFileId
- */
 export async function deleteProject(driveFileId) {
   await driveFetch(`${DRIVE_API_BASE}/files/${driveFileId}`, {
     method: "DELETE",
