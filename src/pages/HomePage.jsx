@@ -82,7 +82,7 @@ const HomePage = () => {
             </header>
 
             <div className={styles.homePage}>
-                {isListLoading && <p>Carregando seus emails...</p>}
+                {isListLoading && <p>Carregando seus emails....</p>}
                 {listError && <p className={styles.errorText}>{listError}</p>}
 
                 {!isListLoading && !listError && projects.length === 0 && (
