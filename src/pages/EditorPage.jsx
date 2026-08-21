@@ -5,6 +5,7 @@ import BlockList from '../components/BlockList/BlockList'
 import BlockConfigPanel from '../components/BlockConfigPanel/BlockConfigPanel'
 import ImageConfigPanel from '../components/ImageConfigPanel/ImageConfigPanel'
 import HtmlOutput from '../components/HtmlOutput/HtmlOutput'
+import Preview from '../components/Preview/Preview'
 import ProjectSettingsModal from '../components/ProjectSettingsModal/ProjectSettingsModal'
 import { generateHtml } from '../services/htmlGenerator'
 import styles from './EditorPage.module.css'
@@ -23,6 +24,7 @@ function makeEmptyBlock(type, defaultWidth) {
 }
 
 const EditorPage = () => {
+    const [togglePreview, setTogglePreview] = useState(false)
     const { projectId } = useParams()
     const navigate = useNavigate()
     const {
@@ -151,6 +153,9 @@ const EditorPage = () => {
                     ← Voltar
                 </button>
                 <h1 className={styles.title}>{currentProject.name}</h1>
+                <button className={styles.previewToggleButton} onClick={() => setTogglePreview((prev) => !prev)}>
+                    {togglePreview ? 'Ver HTML' : 'Ver Preview'}
+                </button>
                 <button className={styles.settingsButton} onClick={() => setIsSettingsOpen(true)}>
                     ⚙️
                 </button>
@@ -191,7 +196,11 @@ const EditorPage = () => {
                 </div>
 
                 <div className={styles.column}>
-                    <HtmlOutput html={generateHtml(currentProject)} />
+                    {togglePreview ? (
+                        <Preview html={generateHtml(currentProject)} />
+                    ) : (
+                        <HtmlOutput html={generateHtml(currentProject)} />
+                    )}
                 </div>
             </div>
 
