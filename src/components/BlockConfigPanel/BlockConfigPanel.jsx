@@ -80,7 +80,7 @@ const BlockConfigPanel = ({ block, onChangeBlock, onDeleteBlock }) => {
             </label>
 
             <button className={styles.addImageButton} onClick={handleAddImageToGroup}>
-                + Add image to group
+                + Adicionar nova imagem ao grupo
             </button>
 
             <p className={styles.hint}>

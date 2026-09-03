@@ -1,15 +1,32 @@
-import { DndContext, closestCenter } from '@dnd-kit/core'
-import { SortableContext, verticalListSortingStrategy, arrayMove } from '@dnd-kit/sortable'
+import {
+    DndContext,
+    closestCenter,
+} from '@dnd-kit/core'
+
+import {
+    SortableContext,
+    verticalListSortingStrategy,
+    arrayMove,
+} from '@dnd-kit/sortable'
+
 import BlockListItem from './BlockListItem'
+
 import styles from './BlockList.module.css'
 
-/**
- * BlockList
- *
- * Lista sortable dos blocks do projeto (nível 1). Cada block, se for do tipo
- * "group", expande inline mostrando suas imagens (nível 2, com seu próprio
- * DndContext isolado dentro de ImageList) quando selecionado.
- */
+const BLOCK_TYPES = {
+    single: {
+        label: 'Imagem',
+        description: 'Um único banner ou imagem',
+        icon: '🖼️',
+    },
+
+    group: {
+        label: 'Grupo de imagens',
+        description: 'Duas ou mais imagens lado a lado',
+        icon: '▦',
+    },
+}
+
 const BlockList = ({
     blocks,
     selectedBlockId,
@@ -18,44 +35,132 @@ const BlockList = ({
     onSelectImage,
     onReorderBlocks,
     onReorderImages,
+    onRemoveImage,
     onAddBlock,
 }) => {
     const handleDragEnd = (event) => {
         const { active, over } = event
-        if (!over || active.id === over.id) return
 
-        const oldIndex = blocks.findIndex((b) => b.id === active.id)
-        const newIndex = blocks.findIndex((b) => b.id === over.id)
-        onReorderBlocks(arrayMove(blocks, oldIndex, newIndex))
+        if (!over || active.id === over.id) {
+            return
+        }
+
+        const oldIndex = blocks.findIndex(
+            (block) => block.id === active.id
+        )
+
+        const newIndex = blocks.findIndex(
+            (block) => block.id === over.id
+        )
+
+        if (oldIndex === -1 || newIndex === -1) {
+            return
+        }
+
+        onReorderBlocks(
+            arrayMove(blocks, oldIndex, newIndex)
+        )
     }
 
     return (
         <div className={styles.blockList}>
-            <DndContext collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
-                <SortableContext items={blocks.map((b) => b.id)} strategy={verticalListSortingStrategy}>
-                    {blocks.map((block) => (
-                        <BlockListItem
-                            key={block.id}
-                            block={block}
-                            isExpanded={block.id === selectedBlockId}
-                            selectedBlockId={selectedBlockId}
-                            selectedImageId={selectedImageId}
-                            onSelectBlock={onSelectBlock}
-                            onSelectImage={onSelectImage}
-                            onReorderImages={onReorderImages}
-                        />
-                    ))}
-                </SortableContext>
-            </DndContext>
 
-            <div className={styles.addBlockButtons}>
-                <button className={styles.addBlockButton} onClick={() => onAddBlock('single')}>
-                    + Add single
-                </button>
-                <button className={styles.addBlockButton} onClick={() => onAddBlock('group')}>
-                    + Add group
-                </button>
+            <div className={styles.header}>
+                <div>
+                    <h2 className={styles.title}>
+                        Estrutura do e-mail
+                    </h2>
+
+                    <p className={styles.description}>
+                        Organize os blocos que formam seu e-mail.
+                    </p>
+                </div>
+
+                <span className={styles.blockCount}>
+                    {blocks.length}
+                </span>
             </div>
+
+            {blocks.length === 0 ? (
+                <div className={styles.emptyState}>
+                    <div className={styles.emptyIcon}>
+                        ✨
+                    </div>
+
+                    <strong>
+                        Seu e-mail está vazio
+                    </strong>
+
+                    <p>
+                        Comece adicionando uma imagem ou um
+                        grupo de imagens.
+                    </p>
+                </div>
+            ) : (
+                <DndContext
+                    collisionDetection={closestCenter}
+                    onDragEnd={handleDragEnd}
+                >
+                    <SortableContext
+                        items={blocks.map((block) => block.id)}
+                        strategy={verticalListSortingStrategy}
+                    >
+                        <div className={styles.items}>
+                            {blocks.map((block, index) => (
+                                <BlockListItem
+                                    key={block.id}
+                                    block={block}
+                                    index={index}
+                                    isExpanded={block.id === selectedBlockId}
+                                    selectedBlockId={selectedBlockId}
+                                    selectedImageId={selectedImageId}
+                                    onSelectBlock={onSelectBlock}
+                                    onSelectImage={onSelectImage}
+                                    onReorderImages={onReorderImages}
+                                    onRemoveImage={onRemoveImage}
+                                />
+                            ))}
+                        </div>
+                    </SortableContext>
+                </DndContext>
+            )}
+
+            <div className={styles.addSection}>
+
+                <span className={styles.addLabel}>
+                    Adicionar bloco
+                </span>
+
+                <div className={styles.addBlockButtons}>
+
+                    {Object.entries(BLOCK_TYPES).map(
+                        ([type, config]) => (
+                            <button
+                                key={type}
+                                className={styles.addBlockButton}
+                                onClick={() => onAddBlock(type)}
+                            >
+                                <span className={styles.buttonIcon}>
+                                    {config.icon}
+                                </span>
+
+                                <span className={styles.buttonContent}>
+                                    <strong>
+                                        {config.label}
+                                    </strong>
+
+                                    <small>
+                                        {config.description}
+                                    </small>
+                                </span>
+                            </button>
+                        )
+                    )}
+
+                </div>
+
+            </div>
+
         </div>
     )
 }

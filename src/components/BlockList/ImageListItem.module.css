@@ -1,34 +1,116 @@
 .imageItem {
     display: flex;
     align-items: center;
+    min-height: 36px;
     gap: 8px;
-    padding: 6px 10px;
-    margin-left: 20px;
-    border-radius: 6px;
+    padding: 5px 8px;
+
+    border-radius: 7px;
+    border: 1px solid transparent;
+    margin: 5px 0 0 20px;
     cursor: pointer;
     background: #fafafa;
-    font-size: 13px;
+
+    transition:
+        background 0.15s ease,
+        border-color 0.15s ease;
 }
 
 .imageItem:hover {
-    background: #f0f0f0;
+    background: #f5f5f5;
 }
 
 .selected {
-    background: #e3f2fd;
-    outline: 1px solid #90caf9;
+    background: #f3f8ff;
+    border-color: #90caf9;
 }
 
 .dragHandle {
-    cursor: grab;
+    width: 18px;
+    flex-shrink: 0;
+
     color: #aaa;
-    font-size: 14px;
+    font-size: 13px;
+    letter-spacing: -3px;
+
+    cursor: grab;
     touch-action: none;
+    user-select: none;
+}
+
+.dragHandle:active {
+    cursor: grabbing;
+}
+
+.imageNumber {
+    width: 20px;
+    flex-shrink: 0;
+
+    color: #aaa;
+    font-size: 9px;
+    font-weight: 600;
+    text-align: center;
+}
+
+.imageIcon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 24px;
+    height: 24px;
+    flex-shrink: 0;
+
+    border-radius: 5px;
+    background: #eee;
+
+    font-size: 12px;
 }
 
 .imageName {
+    min-width: 0;
     flex: 1;
+
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+
+    color: #555;
+    font-size: 12px;
+}
+
+.removeButton {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 24px;
+    height: 24px;
+    flex-shrink: 0;
+
+    padding: 0;
+    border: 0;
+    border-radius: 5px;
+
+    background: transparent;
+    color: #aaa;
+
+    font-size: 18px;
+    line-height: 1;
+
+    cursor: pointer;
+    opacity: 0;
+    transition:
+        opacity 0.15s ease,
+        background 0.15s ease,
+        color 0.15s ease;
+}
+
+.imageItem:hover .removeButton {
+    opacity: 1;
+}
+
+.removeButton:hover {
+    background: #fee;
+    color: #d33;
 }

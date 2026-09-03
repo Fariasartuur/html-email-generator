@@ -34,15 +34,6 @@ const ProjectSettingsModal = ({ project, onChange, onClose }) => {
 
                 <div className={styles.body}>
                     <label className={styles.field}>
-                        <span>Nome do projeto</span>
-                        <input
-                            type="text"
-                            value={project.name}
-                            onChange={(e) => handleNameChange(e.target.value)}
-                        />
-                    </label>
-
-                    <label className={styles.field}>
                         <span>Largura padrão do email (px)</span>
                         <input
                             type="number"

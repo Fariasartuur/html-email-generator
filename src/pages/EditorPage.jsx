@@ -1,17 +1,20 @@
-import { useState, useEffect } from 'react'
-import { useParams, useNavigate } from 'react-router-dom'
-import { useProject } from '../contexts/ProjectContext'
+import { useEffect, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
+
 import BlockList from '../components/BlockList/BlockList'
 import BlockConfigPanel from '../components/BlockConfigPanel/BlockConfigPanel'
 import ImageConfigPanel from '../components/ImageConfigPanel/ImageConfigPanel'
 import HtmlOutput from '../components/HtmlOutput/HtmlOutput'
 import Preview from '../components/Preview/Preview'
 import ProjectSettingsModal from '../components/ProjectSettingsModal/ProjectSettingsModal'
+import HelpModal from '../components/HelpModal/HelpModal'
+
 import { generateHtml } from '../services/htmlGenerator'
+
 import styles from './EditorPage.module.css'
 
 /**
- * Cria um Block novo vazio, do tipo informado.
+ * Cria um bloco novo vazio.
  */
 function makeEmptyBlock(type, defaultWidth) {
     return {
@@ -23,62 +26,101 @@ function makeEmptyBlock(type, defaultWidth) {
     }
 }
 
-const EditorPage = () => {
-    const [togglePreview, setTogglePreview] = useState(false)
-    const { projectId } = useParams()
-    const navigate = useNavigate()
-    const {
-        currentProject,
-        isProjectLoading,
-        projectError,
-        isSaving,
-        hasUnsavedChanges,
-        openProject,
-        updateCurrentProject,
-        saveProject,
-    } = useProject()
+const DEFAULT_PROJECT = {
+    id: crypto.randomUUID(),
+    name: 'Novo projeto',
+    settings: {
+        defaultWidth: 600,
+        baseUrl: '',
+        utm: {
+            source: 'salesforce',
+            medium: 'email',
+            campaign: '',
+        },
+    },
+    blocks: [],
+}
 
+const EditorPage = () => {
+    const navigate = useNavigate()
+
+    const [isHelpOpen, setIsHelpOpen] = useState(false)
+
+    const [currentProject, setCurrentProject] = useState(DEFAULT_PROJECT)
+
+    const [togglePreview, setTogglePreview] = useState(false)
     const [selectedBlockId, setSelectedBlockId] = useState(null)
     const [selectedImageId, setSelectedImageId] = useState(null)
     const [isSettingsOpen, setIsSettingsOpen] = useState(false)
 
     useEffect(() => {
-        const alreadyLoaded =
-            currentProject?.id === projectId || currentProject?.driveFileId === projectId
-
-        if (!alreadyLoaded) {
-            openProject(projectId)
+        const handleBeforeUnload = (event) => {
+            event.preventDefault()
+            event.returnValue = ''
         }
-    }, [projectId])
+
+        window.addEventListener('beforeunload', handleBeforeUnload)
+
+        return () => {
+            window.removeEventListener('beforeunload', handleBeforeUnload)
+        }
+    }, [])
+
+    const updateCurrentProject = (updater) => {
+        setCurrentProject(updater)
+    }
 
     const handleSelectBlock = (blockId) => {
-        // Clicar no bloco já selecionado fecha a expansão (deseleciona)
-        setSelectedBlockId((prev) => (prev === blockId ? null : blockId))
+        setSelectedBlockId((prev) => (
+            prev === blockId ? null : blockId
+        ))
+
         setSelectedImageId(null)
     }
 
     const handleSelectImage = (blockId, imageId) => {
         setSelectedBlockId(blockId)
-        setSelectedImageId((prev) => (prev === imageId ? null : imageId))
+
+        setSelectedImageId((prev) => (
+            prev === imageId ? null : imageId
+        ))
     }
 
     const handleReorderBlocks = (reorderedBlocks) => {
-        updateCurrentProject((prev) => ({ ...prev, blocks: reorderedBlocks }))
+        updateCurrentProject((prev) => ({
+            ...prev,
+            blocks: reorderedBlocks,
+        }))
     }
 
     const handleReorderImages = (blockId, reorderedImages) => {
         updateCurrentProject((prev) => ({
             ...prev,
-            blocks: prev.blocks.map((b) =>
-                b.id === blockId ? { ...b, images: reorderedImages } : b
+            blocks: prev.blocks.map((block) =>
+                block.id === blockId
+                    ? {
+                        ...block,
+                        images: reorderedImages,
+                    }
+                    : block
             ),
         }))
     }
 
     const handleAddBlock = (type) => {
-        if (!currentProject) return
-        const newBlock = makeEmptyBlock(type, currentProject.settings.defaultWidth)
-        updateCurrentProject((prev) => ({ ...prev, blocks: [...prev.blocks, newBlock] }))
+        const newBlock = makeEmptyBlock(
+            type,
+            currentProject.settings.defaultWidth
+        )
+
+        updateCurrentProject((prev) => ({
+            ...prev,
+            blocks: [
+                ...prev.blocks,
+                newBlock,
+            ],
+        }))
+
         setSelectedBlockId(newBlock.id)
         setSelectedImageId(null)
     }
@@ -86,15 +128,22 @@ const EditorPage = () => {
     const handleChangeBlock = (updatedBlock) => {
         updateCurrentProject((prev) => ({
             ...prev,
-            blocks: prev.blocks.map((b) => (b.id === updatedBlock.id ? updatedBlock : b)),
+            blocks: prev.blocks.map((block) =>
+                block.id === updatedBlock.id
+                    ? updatedBlock
+                    : block
+            ),
         }))
     }
 
     const handleDeleteBlock = (blockId) => {
         updateCurrentProject((prev) => ({
             ...prev,
-            blocks: prev.blocks.filter((b) => b.id !== blockId),
+            blocks: prev.blocks.filter(
+                (block) => block.id !== blockId
+            ),
         }))
+
         if (selectedBlockId === blockId) {
             setSelectedBlockId(null)
             setSelectedImageId(null)
@@ -104,67 +153,93 @@ const EditorPage = () => {
     const handleChangeImage = (blockId, updatedImage) => {
         updateCurrentProject((prev) => ({
             ...prev,
-            blocks: prev.blocks.map((b) =>
-                b.id === blockId
+            blocks: prev.blocks.map((block) =>
+                block.id === blockId
                     ? {
-                          ...b,
-                          images: b.images.map((img) =>
-                              img.id === updatedImage.id ? updatedImage : img
-                          ),
-                      }
-                    : b
+                        ...block,
+                        images: block.images.map((image) =>
+                            image.id === updatedImage.id
+                                ? updatedImage
+                                : image
+                        ),
+                    }
+                    : block
             ),
         }))
     }
 
-    const handleSave = async () => {
-        try {
-            await saveProject()
-        } catch {
-            // erro já fica disponível via projectError; sem tratamento extra aqui
+    const handleRemoveImage = (blockId, imageId) => {
+        updateCurrentProject((prev) => ({
+            ...prev,
+            blocks: prev.blocks.map((block) =>
+                block.id === blockId
+                    ? {
+                        ...block,
+                        images: block.images.filter(
+                            (image) => image.id !== imageId
+                        ),
+                    }
+                    : block
+            ),
+        }))
+
+        if (selectedImageId === imageId) {
+            setSelectedImageId(null)
         }
     }
 
-    if (isProjectLoading) {
-        return <p className={styles.centeredState}>Carregando projeto...</p>
-    }
+    const selectedBlock =
+        currentProject.blocks.find(
+            (block) => block.id === selectedBlockId
+        ) || null
 
-    if (projectError) {
-        return (
-            <div className={styles.centeredState}>
-                <p>Erro ao carregar o projeto: {projectError}</p>
-                <button onClick={() => navigate('/')}>Voltar para a Home</button>
-            </div>
-        )
-    }
-
-    if (!currentProject) {
-        return <p className={styles.centeredState}>Projeto não encontrado.</p>
-    }
-
-    const selectedBlock = currentProject.blocks.find((b) => b.id === selectedBlockId) || null
     const selectedImage =
-        selectedBlock?.images.find((img) => img.id === selectedImageId) || null
+        selectedBlock?.images.find(
+            (image) => image.id === selectedImageId
+        ) || null
+
+    const html = generateHtml(currentProject)
 
     return (
         <div className={styles.editorPage}>
+
             <header className={styles.header}>
-                <button className={styles.backButton} onClick={() => navigate('/')}>
-                    ← Voltar
-                </button>
-                <h1 className={styles.title}>{currentProject.name}</h1>
-                <button className={styles.previewToggleButton} onClick={() => setTogglePreview((prev) => !prev)}>
-                    {togglePreview ? 'Ver HTML' : 'Ver Preview'}
-                </button>
-                <button className={styles.settingsButton} onClick={() => setIsSettingsOpen(true)}>
-                    ⚙️
-                </button>
-                <button className={styles.saveButton} onClick={handleSave} disabled={isSaving}>
-                    {isSaving ? 'Salvando...' : hasUnsavedChanges ? 'Salvar' : 'Salvo'}
-                </button>
+                <h1 className={styles.title}>
+                    HTML Email Generator
+                </h1>
+
+                <div className={styles.headerActions}>
+                    <button
+                        className={styles.previewToggleButton}
+                        onClick={() =>
+                            setTogglePreview((prev) => !prev)
+                        }
+                    >
+                        {togglePreview ? 'Ver Codigo' : 'Ver Preview'}
+                    </button>
+
+                    <button
+                        className={styles.helpButton}
+                        onClick={() => setIsHelpOpen(true)}
+                        title="Como funciona?"
+                        aria-label="Como funciona?"
+                    >
+                        ?
+                    </button>
+
+                    <button
+                        className={styles.settingsButton}
+                        onClick={() => setIsSettingsOpen(true)}
+                    >
+                        ⚙️
+                    </button>
+                </div>
+
             </header>
 
             <div className={styles.columns}>
+
+                {/* Lista de blocos */}
                 <div className={styles.column}>
                     <BlockList
                         blocks={currentProject.blocks}
@@ -174,43 +249,75 @@ const EditorPage = () => {
                         onSelectImage={handleSelectImage}
                         onReorderBlocks={handleReorderBlocks}
                         onReorderImages={handleReorderImages}
+                        onRemoveImage={handleRemoveImage}
                         onAddBlock={handleAddBlock}
                     />
                 </div>
 
+                {/* Configuração */}
                 <div className={styles.column}>
+
                     {selectedImage && selectedBlock ? (
+
                         <ImageConfigPanel
                             image={selectedImage}
-                            onChange={(updatedImage) => handleChangeImage(selectedBlock.id, updatedImage)}
+                            onChange={(updatedImage) =>
+                                handleChangeImage(
+                                    selectedBlock.id,
+                                    updatedImage
+                                )
+                            }
                         />
+
                     ) : selectedBlock ? (
+
                         <BlockConfigPanel
                             block={selectedBlock}
                             onChangeBlock={handleChangeBlock}
-                            onDeleteBlock={() => handleDeleteBlock(selectedBlock.id)}
+                            onDeleteBlock={() =>
+                                handleDeleteBlock(selectedBlock.id)
+                            }
                         />
+
                     ) : (
-                        <p className={styles.emptyState}>Selecione um bloco ou imagem para editar.</p>
+
+                        <p className={styles.emptyState}>
+                            Selecione um bloco ou imagem para editar.
+                        </p>
+
                     )}
+
                 </div>
 
+                {/* HTML / Preview */}
                 <div className={styles.column}>
+
                     {togglePreview ? (
-                        <Preview html={generateHtml(currentProject)} />
+                        <Preview html={html} />
                     ) : (
-                        <HtmlOutput html={generateHtml(currentProject)} />
+                        <HtmlOutput html={html} />
                     )}
+
                 </div>
+
             </div>
 
             {isSettingsOpen && (
                 <ProjectSettingsModal
                     project={currentProject}
-                    onChange={(updatedProject) => updateCurrentProject(() => updatedProject)}
+                    onChange={(updatedProject) =>
+                        updateCurrentProject(() => updatedProject)
+                    }
                     onClose={() => setIsSettingsOpen(false)}
                 />
             )}
+
+            {isHelpOpen && (
+                <HelpModal
+                    onClose={() => setIsHelpOpen(false)}
+                />
+            )}
+
         </div>
     )
 }

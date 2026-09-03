@@ -1,9 +1,23 @@
 import { useSortable } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
+
 import styles from './ImageListItem.module.css'
 
-const ImageListItem = ({ image, isSelected, onSelect }) => {
-    const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
+const ImageListItem = ({
+    image,
+    index,
+    isSelected,
+    onSelect,
+    onRemove,
+}) => {
+    const {
+        attributes,
+        listeners,
+        setNodeRef,
+        transform,
+        transition,
+        isDragging,
+    } = useSortable({
         id: image.id,
     })
 
@@ -13,17 +27,51 @@ const ImageListItem = ({ image, isSelected, onSelect }) => {
         opacity: isDragging ? 0.5 : 1,
     }
 
+    const handleRemove = (event) => {
+        event.stopPropagation()
+        onRemove()
+    }
+
     return (
         <div
             ref={setNodeRef}
             style={style}
-            className={`${styles.imageItem} ${isSelected ? styles.selected : ''}`}
+            className={`${styles.imageItem} ${
+                isSelected ? styles.selected : ''
+            }`}
             onClick={() => onSelect(image.id)}
         >
-            <span className={styles.dragHandle} {...attributes} {...listeners}>
-                ⠿
+            <span
+                className={styles.dragHandle}
+                {...attributes}
+                {...listeners}
+                title="Arraste para alterar a ordem"
+                onClick={(event) => event.stopPropagation()}
+            >
+                ⋮⋮
             </span>
-            <span className={styles.imageName}>{image.alt || 'Sem alt'}</span>
+
+            <span className={styles.imageNumber}>
+                {String(index + 1).padStart(2, '0')}
+            </span>
+
+            <span className={styles.imageIcon}>
+                🖼️
+            </span>
+
+            <span className={styles.imageName}>
+                {image.alt || 'Imagem sem nome'}
+            </span>
+
+            <button
+                type="button"
+                className={styles.removeButton}
+                onClick={handleRemove}
+                title="Remover imagem"
+                aria-label={`Remover ${image.alt || 'imagem'}`}
+            >
+                ×
+            </button>
         </div>
     )
 }
