@@ -1,83 +1,216 @@
-/**
- * htmlGenerator.js
- *
- * Gera o HTML final do email a partir do Project, seguindo o padrão de
- * tabelas com largura fixa (uma <table> por bloco, <td> por imagem).
- * Calcula a largura de cada imagem on-the-fly usando rounding.js — o
- * calculatedWidth nunca é persistido no estado, sempre derivado aqui.
- */
+import {
+    calculateBlockWidths,
+    calculateSingleWidth
+} from "../utils/rounding";
 
-import { calculateBlockWidths, calculateSingleWidth } from "../utils/rounding";
 import { buildLink } from "./utmBuilder";
 
+
 const IMG_STYLE = (width) =>
-  `display: block; max-width: ${width}px; min-width: ${width}px; width: 100%;`;
+    `display: block; max-width: ${width}px; min-width: ${width}px; width: 100%;`;
+
+function renderImage(image, width) {
+    const style = IMG_STYLE(width);
+    const alt = image.alt || "";
+
+    return [
+        `        <img`,
+        `            src="${image.url}"`,
+        `            alt="${alt}"`,
+        `            width="${width}"`,
+        `            style="${style}"`,
+        `        />`
+    ].join("\n");
+}
+
 
 /**
- * Gera o HTML de uma única <img> envolvida (ou não) por <a>, dentro de um <td>.
+ * Gera o link envolvendo a imagem.
+ */
+function renderLinkedImage(image, width, projectSettings) {
+    const href = buildLink(image.link, projectSettings);
+    const imgTag = renderImage(image, width);
+
+    if (href === "#" && image.link?.mode === "none") {
+        return [
+            `    <a href="#">`,
+            imgTag,
+            `    </a>`
+        ].join("\n");
+    }
+
+    return [
+        `    <a`,
+        `        href="${href}"`,
+        `        target="_blank"`,
+        `    >`,
+        imgTag,
+        `    </a>`
+    ].join("\n");
+}
+
+
+/**
+ * Gera o HTML de uma única <img> envolvida por <a>,
+ * dentro de um <td>.
  */
 function renderImageCell(image, width, projectSettings) {
-  const href = buildLink(image.link, projectSettings);
-  const style = IMG_STYLE(width);
-  const alt = image.alt || "";
+    const linkedImg = renderLinkedImage(
+        image,
+        width,
+        projectSettings
+    );
 
-  const imgTag = `<img src="${image.url}" alt="${alt}" width="${width}" style="${style}" />`;
-
-  const linkedImg =
-    href === "#" && image.link?.mode === "none"
-      ? `<a href="#">${imgTag}</a>`
-      : `<a href="${href}" target="_blank">${imgTag}</a>`;
-
-  return `
-                <td width="${width}">
-                    ${linkedImg}
-                </td>`;
+    return [
+        `<td width="${width}">`,
+        linkedImg,
+        `</td>`
+    ].join("\n");
 }
+
 
 /**
- * Gera o HTML de um bloco inteiro (uma <table> com uma <tr>, contendo 1+ <td>).
+ * Adiciona indentação em todas as linhas de um HTML.
+ */
+function indent(html, spaces = 4) {
+    const padding = " ".repeat(spaces);
+
+    return html
+        .split("\n")
+        .map((line) => `${padding}${line}`)
+        .join("\n");
+}
+
+
+/**
+ * Gera o HTML de um bloco inteiro
+ * (uma <table> com uma <tr>, contendo 1+ <td>).
  */
 function renderBlock(block, projectSettings) {
-  if (block.type === "single") {
-    const image = block.images[0];
-    if (!image) return "";
 
-    const width = calculateSingleWidth(block.targetWidth);
-    return `
-    <table cellpadding="0" cellspacing="0" width="${block.targetWidth}" align="center">
-        <tr>${renderImageCell(image, width, projectSettings)}
-        </tr>
-    </table>`;
-  }
+    if (block.type === "amp") {
+        return block.content || "";
+    }
 
-  // type === "group"
-  if (!block.images || block.images.length === 0) return "";
+    if (block.type === "raw-html") {
+        return block.content || "";
+    }
 
-  const originalWidths = block.images.map((img) => img.originalWidth || 0);
-  const { widths } = calculateBlockWidths(originalWidths, block.sourceWidth, block.targetWidth);
+    if (block.type === "single") {
 
-  const cells = block.images
-    .map((image, index) => renderImageCell(image, widths[index], projectSettings))
-    .join("");
+        const image = block.images?.[0];
 
-  return `
-    <table cellpadding="0" cellspacing="0" width="${block.targetWidth}" align="center">
-        <tr>${cells}
-        </tr>
-    </table>`;
+        if (!image) {
+            return "";
+        }
+
+        const width = calculateSingleWidth(
+            block.targetWidth
+        );
+
+        const cell = renderImageCell(
+            image,
+            width,
+            projectSettings
+        );
+
+        return [
+            `<table cellpadding="0" cellspacing="0" width="${block.targetWidth}" align="center">`,
+            `    <tr>`,
+            indent(cell, 8),
+            `    </tr>`,
+            `</table>`
+        ].join("\n");
+    }
+
+    if (block.type === "group") {
+
+        if (!block.images || block.images.length === 0) {
+            return "";
+        }
+
+        const originalWidths = block.images.map(
+            (img) => img.originalWidth || 0
+        );
+
+        const { widths } = calculateBlockWidths(
+            originalWidths,
+            block.sourceWidth,
+            block.targetWidth
+        );
+
+        const cells = block.images
+            .map((image, index) =>
+                indent(
+                    renderImageCell(
+                        image,
+                        widths[index],
+                        projectSettings
+                    ),
+                    8
+                )
+            )
+            .join("\n");
+
+        return [
+            `<table cellpadding="0" cellspacing="0" width="${block.targetWidth}" align="center">`,
+            `    <tr>`,
+            cells,
+            `    </tr>`,
+            `</table>`
+        ].join("\n");
+    }
+
+    return "";
 }
 
 
+/**
+ * Gera o HTML final do projeto.
+ */
 export function generateHtml(project) {
-  const blocksHtml = project.blocks
-    .map((block) => renderBlock(block, project.settings))
-    .join("\n");
 
-  return `<table cellpadding="0" cellspacing="0" width="${project.settings.defaultWidth}" align="center">
-    <tr>
-        <td>
-${blocksHtml}
-        </td>
-    </tr>
-</table>`;
+    const ampBlocks = project.blocks
+        .filter((block) => block.type === "amp")
+        .map((block) => block.content || "")
+        .filter(Boolean)
+        .join("\n\n");
+
+
+    const bodyBlocks = project.blocks
+        .filter((block) => block.type !== "amp")
+        .map((block) =>
+            renderBlock(
+                block,
+                project.settings
+            )
+        )
+        .filter(Boolean)
+        .map((html) => indent(html, 8))
+        .join("\n\n");
+
+
+    const bodyHtml = [
+        `<table cellpadding="0" cellspacing="0" width="${project.settings.defaultWidth}" align="center">`,
+        `    <tr>`,
+        `        <td>`,
+        bodyBlocks,
+        `        <custom name="opencounter" type="tracking" />`,
+        `        </td>`,
+        `    </tr>`,
+        `</table>`
+    ].join("\n");
+
+
+    if (!ampBlocks) {
+        return bodyHtml;
+    }
+
+
+    return [
+        ampBlocks,
+        "",
+        bodyHtml
+    ].join("\n");
 }
+

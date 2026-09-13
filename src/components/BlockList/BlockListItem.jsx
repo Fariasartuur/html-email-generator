@@ -15,6 +15,16 @@ const BLOCK_INFO = {
         icon: '▦',
         label: 'Grupo de imagens',
     },
+
+    amp: {
+        icon: '%%',
+        label: 'AMPscript',
+    },
+
+    'raw-html': {
+        icon: '</>',
+        label: 'HTML',
+    },
 }
 
 const BlockListItem = ({
@@ -28,6 +38,7 @@ const BlockListItem = ({
     onReorderImages,
     onRemoveImage,
 }) => {
+
     const {
         attributes,
         listeners,
@@ -46,7 +57,11 @@ const BlockListItem = ({
     }
 
     const isSelected = block.id === selectedBlockId
-    const info = BLOCK_INFO[block.type] || BLOCK_INFO.single
+
+    const info = BLOCK_INFO[block.type] || {
+        icon: '?',
+        label: 'Bloco',
+    }
 
     return (
         <div
@@ -54,11 +69,14 @@ const BlockListItem = ({
             style={style}
             className={styles.blockWrapper}
         >
+
             <div
-                className={`${styles.blockItem} ${isSelected ? styles.selected : ''
-                    }`}
+                className={`${styles.blockItem} ${
+                    isSelected ? styles.selected : ''
+                }`}
                 onClick={() => onSelectBlock(block.id)}
             >
+
                 <span
                     className={styles.dragHandle}
                     {...attributes}
@@ -82,24 +100,30 @@ const BlockListItem = ({
                 </span>
 
                 {block.type === 'group' && (
-                    <span className={styles.imageCount}>
-                        {block.images.length}{' '}
-                        {block.images.length === 1 ? 'imagem' : 'imagens'}
-                    </span>
+                    <>
+                        <span className={styles.imageCount}>
+                            {block.images.length}{' '}
+                            {block.images.length === 1
+                                ? 'imagem'
+                                : 'imagens'}
+                        </span>
+
+                        <span
+                            className={`${styles.expandIcon} ${
+                                isExpanded ? styles.expanded : ''
+                            }`}
+                        >
+                            ›
+                        </span>
+                    </>
                 )}
 
-                {block.type === 'group' && (
-                    <span
-                        className={`${styles.expandIcon} ${isExpanded ? styles.expanded : ''
-                            }`}
-                    >
-                        ›
-                    </span>
-                )}
             </div>
 
             {isExpanded && block.type === 'group' && (
+
                 <div className={styles.imageList}>
+
                     <ImageList
                         blockId={block.id}
                         images={block.images}
@@ -108,8 +132,11 @@ const BlockListItem = ({
                         onReorderImages={onReorderImages}
                         onRemoveImage={onRemoveImage}
                     />
+
                 </div>
+
             )}
+
         </div>
     )
 }

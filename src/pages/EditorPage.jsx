@@ -1,5 +1,4 @@
-import { useEffect, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useEffect, useState, useRef } from 'react'
 
 import BlockList from '../components/BlockList/BlockList'
 import BlockConfigPanel from '../components/BlockConfigPanel/BlockConfigPanel'
@@ -8,15 +7,34 @@ import HtmlOutput from '../components/HtmlOutput/HtmlOutput'
 import Preview from '../components/Preview/Preview'
 import ProjectSettingsModal from '../components/ProjectSettingsModal/ProjectSettingsModal'
 import HelpModal from '../components/HelpModal/HelpModal'
+import Header from '../components/Header/Header'
+import Check from '../components/Check/Check'
 
 import { generateHtml } from '../services/htmlGenerator'
+import { parseHtmlToBlocks } from '../services/htmlParser'
 
 import styles from './EditorPage.module.css'
 
-/**
- * Cria um bloco novo vazio.
- */
 function makeEmptyBlock(type, defaultWidth) {
+
+    if (type === 'amp') {
+        return {
+            id: crypto.randomUUID(),
+            type: 'amp',
+            content: `%%[
+
+            ]%%`,
+        }
+    }
+
+    if (type === 'raw-html') {
+        return {
+            id: crypto.randomUUID(),
+            type: 'raw-html',
+            content: '',
+        }
+    }
+
     return {
         id: crypto.randomUUID(),
         type,
@@ -42,13 +60,12 @@ const DEFAULT_PROJECT = {
 }
 
 const EditorPage = () => {
-    const navigate = useNavigate()
-
+    const [tab, setTab] = useState('html')
     const [isHelpOpen, setIsHelpOpen] = useState(false)
 
     const [currentProject, setCurrentProject] = useState(DEFAULT_PROJECT)
+    const [htmlSyncError, setHtmlSyncError] = useState(null)
 
-    const [togglePreview, setTogglePreview] = useState(false)
     const [selectedBlockId, setSelectedBlockId] = useState(null)
     const [selectedImageId, setSelectedImageId] = useState(null)
     const [isSettingsOpen, setIsSettingsOpen] = useState(false)
@@ -65,6 +82,14 @@ const EditorPage = () => {
             window.removeEventListener('beforeunload', handleBeforeUnload)
         }
     }, [])
+
+    const columnsRef = useRef(null)
+
+    const [columnWidths, setColumnWidths] = useState([
+        300,
+        360,
+        null,
+    ])
 
     const updateCurrentProject = (updater) => {
         setCurrentProject(updater)
@@ -154,7 +179,7 @@ const EditorPage = () => {
         updateCurrentProject((prev) => ({
             ...prev,
             blocks: prev.blocks.map((block) =>
-                block.id === blockId
+                block.id === blockId && block.images
                     ? {
                         ...block,
                         images: block.images.map((image) =>
@@ -172,7 +197,7 @@ const EditorPage = () => {
         updateCurrentProject((prev) => ({
             ...prev,
             blocks: prev.blocks.map((block) =>
-                block.id === blockId
+                block.id === blockId && block.images
                     ? {
                         ...block,
                         images: block.images.filter(
@@ -188,59 +213,177 @@ const EditorPage = () => {
         }
     }
 
+    const handleHtmlEdit = (editedHtml) => {
+        const result = parseHtmlToBlocks(editedHtml, currentProject)
+
+        if (!result.ok) {
+            setHtmlSyncError(result.error)
+            return
+        }
+
+        setHtmlSyncError(null)
+        updateCurrentProject((prev) => ({ ...prev, blocks: result.blocks }))
+    }
+
+    const handleResizeStart = (dividerIndex, event) => {
+        event.preventDefault()
+
+        const container = columnsRef.current
+
+        if (!container) {
+            return
+        }
+
+        const columns = container.querySelectorAll(
+            `.${styles.column}`
+        )
+
+        const leftColumn = columns[dividerIndex]
+        const rightColumn = columns[dividerIndex + 1]
+
+        if (!leftColumn || !rightColumn) {
+            return
+        }
+
+        const startX = event.clientX
+
+        const leftStartWidth =
+            leftColumn.getBoundingClientRect().width
+
+        const rightStartWidth =
+            rightColumn.getBoundingClientRect().width
+
+        const minWidth = 220
+
+        const handleMouseMove = (moveEvent) => {
+            const delta = moveEvent.clientX - startX
+
+            let newLeftWidth =
+                leftStartWidth + delta
+
+            let newRightWidth =
+                rightStartWidth - delta
+
+            if (newLeftWidth < minWidth) {
+                newLeftWidth = minWidth
+                newRightWidth =
+                    leftStartWidth +
+                    rightStartWidth -
+                    minWidth
+            }
+
+            if (newRightWidth < minWidth) {
+                newRightWidth = minWidth
+                newLeftWidth =
+                    leftStartWidth +
+                    rightStartWidth -
+                    minWidth
+            }
+
+            setColumnWidths((current) => {
+                const updated = [...current]
+
+                updated[dividerIndex] =
+                    newLeftWidth
+
+                updated[dividerIndex + 1] =
+                    newRightWidth
+
+                return updated
+            })
+        }
+
+        const handleMouseUp = () => {
+            document.removeEventListener(
+                'mousemove',
+                handleMouseMove
+            )
+
+            document.removeEventListener(
+                'mouseup',
+                handleMouseUp
+            )
+
+            document.body.style.cursor = ''
+            document.body.style.userSelect = ''
+        }
+
+        document.body.style.cursor = 'col-resize'
+        document.body.style.userSelect = 'none'
+
+        document.addEventListener(
+            'mousemove',
+            handleMouseMove
+        )
+
+        document.addEventListener(
+            'mouseup',
+            handleMouseUp
+        )
+    }
+
     const selectedBlock =
         currentProject.blocks.find(
             (block) => block.id === selectedBlockId
         ) || null
 
     const selectedImage =
-        selectedBlock?.images.find(
+        selectedBlock?.images?.find(
             (image) => image.id === selectedImageId
         ) || null
 
     const html = generateHtml(currentProject)
 
+    const exportJson = () => {
+        const json = JSON.stringify(currentProject, null, 2);
+
+        const blob = new Blob([json], {
+            type: 'application/json',
+        });
+
+        const url = URL.createObjectURL(blob);
+
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = `${currentProject.name || 'projeto'}.json`;
+
+        document.body.appendChild(link);
+        link.click();
+
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+    };
+
+    const importJson = (jsonFile) => {
+        try {
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                const json = JSON.parse(e.target.result);
+                updateCurrentProject(json);
+            };
+            reader.readAsText(jsonFile);
+        } catch (error) {
+            console.error('Error importing JSON:', error);
+        }
+    };
+
     return (
         <div className={styles.editorPage}>
 
-            <header className={styles.header}>
-                <h1 className={styles.title}>
-                    HTML Email Generator
-                </h1>
+            <Header
+                styles={styles}
+                setIsHelpOpen={setIsHelpOpen}
+                setIsSettingsOpen={setIsSettingsOpen}
+                onExportJson={exportJson}
+                onImportJson={importJson}
+            />
 
-                <div className={styles.headerActions}>
-                    <button
-                        className={styles.previewToggleButton}
-                        onClick={() =>
-                            setTogglePreview((prev) => !prev)
-                        }
-                    >
-                        {togglePreview ? 'Ver Codigo' : 'Ver Preview'}
-                    </button>
+            <div className={styles.columns} ref={columnsRef}>
 
-                    <button
-                        className={styles.helpButton}
-                        onClick={() => setIsHelpOpen(true)}
-                        title="Como funciona?"
-                        aria-label="Como funciona?"
-                    >
-                        ?
-                    </button>
-
-                    <button
-                        className={styles.settingsButton}
-                        onClick={() => setIsSettingsOpen(true)}
-                    >
-                        ⚙️
-                    </button>
-                </div>
-
-            </header>
-
-            <div className={styles.columns}>
-
-                {/* Lista de blocos */}
-                <div className={styles.column}>
+                {/* Lista de blocos — BlockList controla seu próprio padding/scroll interno */}
+                <div className={styles.column} style={{
+                    width: columnWidths[0] ?? undefined,
+                }}>
                     <BlockList
                         blocks={currentProject.blocks}
                         selectedBlockId={selectedBlockId}
@@ -254,11 +397,19 @@ const EditorPage = () => {
                     />
                 </div>
 
-                {/* Configuração */}
-                <div className={styles.column}>
+                <div
+    className={styles.resizer}
+    onMouseDown={(event) =>
+        handleResizeStart(0, event)
+    }
+/>
 
+                {/* Configuração — ainda sem padding/scroll próprio, usa columnPadded */}
+                <div className={`${styles.column} ${styles.columnPadded}`}
+                style={{
+        width: columnWidths[1] ?? undefined,
+    }}>
                     {selectedImage && selectedBlock ? (
-
                         <ImageConfigPanel
                             image={selectedImage}
                             onChange={(updatedImage) =>
@@ -286,18 +437,58 @@ const EditorPage = () => {
                         </p>
 
                     )}
-
                 </div>
 
-                {/* HTML / Preview */}
-                <div className={styles.column}>
+                <div
+    className={styles.resizer}
+    onMouseDown={(event) =>
+        handleResizeStart(1, event)
+    }
+/>
 
-                    {togglePreview ? (
-                        <Preview html={html} />
-                    ) : (
-                        <HtmlOutput html={html} />
-                    )}
+                {/* HTML / Preview — tabs fixas, conteúdo ocupa o resto e rola por dentro */}
+                <div className={styles.column} 
+                style={{
+        width: columnWidths[2] ?? undefined,
+    }}>
+                    <div className={styles.tabs}>
+                        <button
+                            className={tab === 'html' ? styles.activeTab : styles.tab}
+                            onClick={() => setTab('html')}
+                        >
+                            HTML
+                        </button>
+                        <button
+                            className={tab === 'preview' ? styles.activeTab : styles.tab}
+                            onClick={() => setTab('preview')}
+                        >
+                            Preview
+                        </button>
+                        <button
+                            className={tab === 'check' ? styles.activeTab : styles.tab}
+                            onClick={() => setTab('check')}
+                        >
+                            Check
+                        </button>
+                    </div>
 
+                    <div className={styles.tabContent}>
+                        {tab === 'html' && (
+                            <HtmlOutput
+                                html={html}
+                                onChange={handleHtmlEdit}
+                                syncError={htmlSyncError}
+                            />
+                        )}
+
+                        {tab === 'preview' && (
+                            <Preview html={html} />
+                        )}
+
+                        {tab === 'check' && (
+                            <Check html={html} />
+                        )}
+                    </div>
                 </div>
 
             </div>

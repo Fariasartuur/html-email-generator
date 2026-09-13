@@ -1,0 +1,455 @@
+%%[
+VAR @SAUDACAO, @MENSAGEM, @SAUDACAO
+
+SET @NOME = Propercase(primeiro_nome)
+SET @SAUDACAO = CONCAT('Olá, ', @NOME,'!')
+SET @MENSAGEM = "Vender seu carro não precisa ser um processo demorado ou cheio de burocracia. Agora, você pode anunciar
+na Webmotors direto pelo WhatsApp, de forma rápida, simples e onde estiver. "
+
+IF EMPTY(@NOME) THEN
+SET @SAUDACAO = 'Olá!'
+ENDIF
+
+]%%
+
+<table align="center" width="600" cellpadding="0" cellspacing="0">
+    <tr>
+        <td align="center">
+
+            <table border="0" cellpadding="0" cellspacing="0" height="100%" width="600">
+
+                <!-- HEADER -->
+                <tr>
+                    <td align="center" valign="top">
+                        <table border="0" cellpadding="0" cellspacing="0" width="720">
+
+                            <tr>
+                                <td align="center" valign="top" style="padding-top:5px;">
+                                    <table cellpadding="0" cellspacing="0">
+                                        <tr>
+                                            <td
+                                                style="padding: 0 5px;font-family: 'Figtree', Arial, sans-serif;color:#8f8f8f">
+                                                <a href="%%view_email_url%%"
+                                                    style="text-decoration:underline;font-size:11px;color:#8f8f8f;">Ver
+                                                    online</a></td>
+                                            <td
+                                                style="padding: 0 5px; font-family: 'Figtree', Arial, sans-serif;color:#8f8f8f">
+                                                <a href="https://cloud.relacionamento.webmotors.com.br/optout?email=%%emailaddr%%&url=%%=CloudPagesURL(2646)=%%"
+                                                    style="text-decoration:underline;font-size:11px;color:#8f8f8f;">Descadastrar</a>
+                                            </td>
+                                        </tr>
+                                    </table>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td align="center" style="padding-bottom: 20px; padding-top: 20px; width: 720px;">
+                                    <table cellpadding="0" cellspacing="0" width="100%">
+                                        <tr>
+                                            <td valign="center" align="center">
+                                                <a
+                                                    href="https://www.webmotors.com.br?utm_id=504681&utm_source=salesforce&utm_medium=email&utm_campaign=vender_em_pt_pro_se_fundo_ab_ge_incentivo-whatsapp-vender-20off&utm_content=header"><img
+                                                        src="https://image.relacionamento.webmotors.com.br/lib/fe5f15707c62027c741c/m/1/86b7338b-a768-4ff2-9eb4-7b207723f5c7.png"
+                                                        width="720"
+                                                        style="width:270px;display:block;border:0;border-radius: 0px;"
+                                                        alt="Webmotors"></a>
+                                            </td>
+                                            <!-- <td valign="center" align="center">
+                                 <a href="#"><img src="img/logo-santander.png" width="355" style="width:355px;display:block;border:0;border-radius: 0px;" alt="Santander"></a>
+                              </td> -->
+                                        </tr>
+                                    </table>
+                                </td>
+                            </tr>
+                        </table>
+
+
+
+                        <!--img header-->
+                        <table align="center" width="600" cellpadding="0" cellspacing="0">
+
+                            <tr>
+                                <td>
+                                    <a
+                                        href="https://api.whatsapp.com/send/?phone=551144206116&text=Use%20o%20cupom%20WPP20%20e%20garanta%20o%20seu%20desconto%20exclusivo!%20%F0%9F%8E%81&type=phone_number&app_absent=0&utm_id=506468&utm_source=salesforce&utm_medium=email&utm_campaign=vender_em_pt_pro_se_fundo_ab_ge_incentivo-whatsapp-vender-20off&utm_content=header">
+                                        <img src="https://image.relacionamento.webmotors.com.br/lib/fe5f15707c62027c741c/m/1/9f7834b3-b097-4092-9c9d-3f4b81c22bc1.png"
+                                            width="100%"
+                                            style="width:600px; max-width:600px; display:block; border-radius:15px;"></a>
+                                </td>
+                            </tr>
+                        </table>
+
+
+
+                        <table align="center" width="600" cellpadding="0" cellspacing="0">
+                            <tr>
+                                <td align="center"><br><br>
+
+                                    <B style="font-size:18px;font-family:sans-serif;">
+                                        %%=V(@SAUDACAO)=%%
+                                    </B><br>
+
+                                    <span style="font-size:15px;font-family:sans-serif;">
+                                        %%=V(@MENSAGEM)=%%
+                                    </span><br><br>
+                                </td>
+                            </tr>
+                        </table>
+
+
+                        <table align="center" style="margin-top:20px;" width="600" cellspacing="0" cellpadding="0"
+                            role="presentation">
+                            <tr>
+                                <td align="center">
+                                    <a
+                                        href="https://api.whatsapp.com/send/?phone=551144206116&text=Use%20o%20cupom%20WPP20%20e%20garanta%20o%20seu%20desconto%20exclusivo!%20%F0%9F%8E%81&type=phone_number&app_absent=0&utm_id=506468&utm_source=salesforce&utm_medium=email&utm_campaign=vender_em_pt_pro_se_fundo_ab_ge_incentivo-whatsapp-vender-20off&utm_content=cupom">
+                                        <img data-assetid="574958"
+                                            src="https://image.relacionamento.webmotors.com.br/lib/fe5f15707c62027c741c/m/1/d4cd5074-46c8-464f-a191-da1646a83180.png"
+                                            alt="" width="600"
+                                            style="display: block; padding: 0px; text-align: center; width: 600px; border: 0px transparent;"></a>
+                                </td>
+                            </tr>
+                        </table>
+
+                        <table width="600" cellspacing="0" cellpadding="0">
+                            <tr>
+                                <td align="center"><a
+                                        href="https://api.whatsapp.com/send/?phone=551144206116&text=Use%20o%20cupom%20WPP20%20e%20garanta%20o%20seu%20desconto%20exclusivo!%20%F0%9F%8E%81&type=phone_number&app_absent=0&utm_id=506468&utm_source=salesforce&utm_medium=email&utm_campaign=vender_em_pt_pro_se_fundo_ab_ge_incentivo-whatsapp-vender-20off&utm_content=cta_anuncie"><img
+                                            data-assetid="574968"
+                                            src="https://image.relacionamento.webmotors.com.br/lib/fe5f15707c62027c741c/m/1/629c4ed6-de22-4b53-a4ba-a8fe272f2af6.png"
+                                            alt="" width="600"
+                                            style="display: block; text-align: center;width: 400px;margin-top:25px;"></a>
+                                </td>
+                            </tr>
+                        </table>
+
+
+                    </td>
+                </tr>
+            </table>
+            <table>
+                <tr>
+                    <td><br><br></td>
+                </tr>
+            </table>
+
+
+            <!-- Roda Pé -->
+            <table cellpadding="0" cellspacing="0" align="center" role="presentation"
+                class="stylingblock-content-wrapper" style="width: 100%; max-width:650px;">
+                <tr>
+                    <td class="stylingblock-content-wrapper camarker-inner">
+                        <table cellpadding="0" cellspacing="0" width="100%" align="center">
+                            <tr>
+                                <td>
+                                    <hr style="border:0;border-top:1px solid #ECECEE;" class="hideThis">
+                                </td>
+                                <td width="314"
+                                    style="width:314px;padding:11px 22px;background:#ECECEE;border-radius:15px;text-align:center;font-size:16px;line-height:19.2px;color:#000;font-family: 'Figtree', Arial, sans-serif;">
+                                    Conheça
+                                    todos
+                                    os
+                                    nossos
+                                    serviços
+                                </td>
+                                <td>
+                                    <hr style="border:0;border-top:1px solid #ECECEE;" class="hideThis">
+                                </td>
+                            </tr>
+                        </table>
+                    </td>
+                </tr>
+            </table>
+
+            <table cellpadding="0" cellspacing="0" align="center" role="presentation"
+                class="stylingblock-content-wrapper" style="width: 100%; max-width:720px;">
+                <tr>
+                    <td class="stylingblock-content-margin-cell" style="padding: 1px; ">
+                        <table cellpadding="0" cellspacing="0" width="100%" role="presentation"
+                            style="background-color: transparent; min-width: 100%; "
+                            class="stylingblock-content-wrapper">
+                            <tr>
+                                <td style="padding: 10px; " class="stylingblock-content-wrapper camarker-inner">
+                                    <table cellspacing="0" cellpadding="0" role="presentation" style="width: 100%;">
+                                        <tr>
+                                            <td>
+                                                <table cellspacing="0" cellpadding="0" role="presentation"
+                                                    style="width: 100%;">
+                                                    <tr>
+                                                        <td valign="top" class="responsive-td"
+                                                            style="width: 25%; padding-right: 7.5px;">
+                                                            <table cellpadding="0" cellspacing="0" width="100%"
+                                                                role="presentation" style="min-width: 100%; "
+                                                                class="stylingblock-content-wrapper">
+                                                                <tr>
+                                                                    <td
+                                                                        class="stylingblock-content-wrapper camarker-inner">
+                                                                        <table role="presentation" width="100%"
+                                                                            cellspacing="0" cellpadding="0" border="0"
+                                                                            style="padding: 5px">
+                                                                            <tr>
+                                                                                <td style="width: 146px;padding:14px;background:#ECECEE;border-radius:15px;"
+                                                                                    width="146">
+                                                                                    <table cellspacing="0"
+                                                                                        cellpadding="0" align="center">
+                                                                                        <tr>
+                                                                                            <td>
+                                                                                                <a href="https://www.webmotors.com.br/carros/estoque?tipoveiculo=carros&anunciante=Loja%7CConcession%C3%A1ria&page=1&utm_id=506368&utm_source=salesforce&utm_medium=email&utm_campaing=vender_em_pt_pro_se_fundo_ab_ge_incentivo-whatsapp-vender-20off"
+                                                                                                    target="_blank"><img
+                                                                                                        src="https://image.relacionamento.webmotors.com.br/lib/fe5f15707c62027c741c/m/1/8f793cea-788f-41fd-becc-de0201d9ebba.png"
+                                                                                                        alt="Comprar"
+                                                                                                        style="display:block;border: 0;width: 21px;"
+                                                                                                        width="21"></a>
+                                                                                            </td>
+                                                                                            <td
+                                                                                                style="padding-left:12px;font-size:17px;color:#000;font-family: 'Figtree', Arial, sans-serif;line-height:16.8px;">
+                                                                                                <a href="https://www.webmotors.com.br/carros/estoque?tipoveiculo=carros&anunciante=Loja%7CConcession%C3%A1ria&page=1&utm_id=506368&utm_source=salesforce&utm_medium=email&utm_campaing=vender_em_pt_pro_se_fundo_ab_ge_incentivo-whatsapp-vender-20off"
+                                                                                                    target="_blank"
+                                                                                                    style="text-decoration:none;color:#000;"><span
+                                                                                                        style="text-decoration:none;color:#000;">Comprar</span></a>
+                                                                                            </td>
+                                                                                        </tr>
+                                                                                    </table>
+                                                                                </td>
+                                                                            </tr>
+                                                                        </table>
+                                                                    </td>
+                                                                </tr>
+                                                            </table>
+                                                        </td>
+                                                        <td valign="top" class="responsive-td"
+                                                            style="width: 25%; padding-left: 7.5px; padding-right: 7.5px;">
+                                                            <table cellpadding="0" cellspacing="0" width="100%"
+                                                                role="presentation" style="min-width: 100%; "
+                                                                class="stylingblock-content-wrapper">
+                                                                <tr>
+                                                                    <td
+                                                                        class="stylingblock-content-wrapper camarker-inner">
+                                                                        <table role="presentation" width="100%"
+                                                                            cellspacing="0" cellpadding="0" border="0"
+                                                                            style="padding: 5px">
+                                                                            <tr>
+                                                                                <td style="width: 146px;padding:14px;background:#ECECEE;border-radius:15px;"
+                                                                                    width="146">
+                                                                                    <table cellspacing="0"
+                                                                                        cellpadding="0" align="center">
+                                                                                        <tr>
+                                                                                            <td>
+                                                                                                <a href="https://www.webmotors.com.br/vender-carro?utm_id=506368&utm_source=salesforce&utm_medium=email&utm_campaing=vender_em_pt_pro_se_fundo_ab_ge_incentivo-whatsapp-vender-20off"
+                                                                                                    target="_blank"><img
+                                                                                                        src="https://image.relacionamento.webmotors.com.br/lib/fe5f15707c62027c741c/m/1/b4da2f69-e0f4-4d57-bfdd-a9ae416104ee.png"
+                                                                                                        alt="Vender"
+                                                                                                        style="display:block;border: 0;width: 20px;"
+                                                                                                        width="20"></a>
+                                                                                            </td>
+                                                                                            <td
+                                                                                                style="padding-left:12px;font-size:17px;color:#000;font-family: 'Figtree', Arial, sans-serif;line-height:16.8px;">
+                                                                                                <a href="https://www.webmotors.com.br/vender-carro?utm_id=506368&utm_source=salesforce&utm_medium=email&utm_campaing=vender_em_pt_pro_se_fundo_ab_ge_incentivo-whatsapp-vender-20off"
+                                                                                                    target="_blank"
+                                                                                                    style="text-decoration:none;color:#000;"><span
+                                                                                                        style="text-decoration:none;color:#000;">Vender</span></a>
+                                                                                            </td>
+                                                                                        </tr>
+                                                                                    </table>
+                                                                                </td>
+                                                                            </tr>
+                                                                        </table>
+                                                                    </td>
+                                                                </tr>
+                                                            </table>
+                                                        </td>
+                                                        <td valign="top" class="responsive-td"
+                                                            style="width: 25%; padding-left: 7.5px; padding-right: 7.5px;">
+                                                            <table cellpadding="0" cellspacing="0" width="100%"
+                                                                role="presentation" style="min-width: 100%; "
+                                                                class="stylingblock-content-wrapper">
+                                                                <tr>
+                                                                    <td
+                                                                        class="stylingblock-content-wrapper camarker-inner">
+                                                                        <table role="presentation" width="100%"
+                                                                            cellspacing="0" cellpadding="0" border="0"
+                                                                            style="padding: 5px">
+                                                                            <tr>
+                                                                                <td style="width: 146px;padding:14px;background:#ECECEE;border-radius:15px;"
+                                                                                    width="146">
+                                                                                    <table cellspacing="0"
+                                                                                        cellpadding="0" align="center">
+                                                                                        <tr>
+                                                                                            <td>
+                                                                                                <a href="https://www.webmotors.com.br/financiamento/simulador-financiamento?utm_id=506368&utm_source=salesforce&utm_medium=email&utm_campaing=vender_em_pt_pro_se_fundo_ab_ge_incentivo-whatsapp-vender-20off"
+                                                                                                    target="_blank"><img
+                                                                                                        src="https://image.relacionamento.webmotors.com.br/lib/fe5f15707c62027c741c/m/1/d333dbe9-ef05-43b8-b706-74f4db26c745.png"
+                                                                                                        alt="Financiar"
+                                                                                                        style="display:block;border: 0;width: 22px;"
+                                                                                                        width="22"></a>
+                                                                                            </td>
+                                                                                            <td
+                                                                                                style="padding-left:12px;font-size:17px;color:#000;font-family: 'Figtree', Arial, sans-serif;line-height:16.8px;">
+                                                                                                <a href="https://www.webmotors.com.br/financiamento/simulador-financiamento?utm_id=506368&utm_source=salesforce&utm_medium=email&utm_campaing=vender_em_pt_pro_se_fundo_ab_ge_incentivo-whatsapp-vender-20off"
+                                                                                                    target="_blank"
+                                                                                                    style="text-decoration:none;color:#000;"><span
+                                                                                                        style="text-decoration:none;color:#000;">Financiar</span></a>
+                                                                                            </td>
+                                                                                        </tr>
+                                                                                    </table>
+                                                                                </td>
+                                                                            </tr>
+                                                                        </table>
+                                                                    </td>
+                                                                </tr>
+                                                            </table>
+                                                        </td>
+                                                        <td valign="top" class="responsive-td"
+                                                            style="width: 25%; padding-left: 7.5px;">
+                                                            <table cellpadding="0" cellspacing="0" width="100%"
+                                                                role="presentation" style="min-width: 100%; "
+                                                                class="stylingblock-content-wrapper">
+                                                                <tr>
+                                                                    <td
+                                                                        class="stylingblock-content-wrapper camarker-inner">
+                                                                        <table role="presentation" width="100%"
+                                                                            cellspacing="0" cellpadding="0" border="0"
+                                                                            style="padding: 5px">
+                                                                            <tr>
+                                                                                <td style="width: 146px;padding:14px;background:#ECECEE;border-radius:15px;"
+                                                                                    width="146">
+                                                                                    <table cellspacing="0"
+                                                                                        cellpadding="0" align="center">
+                                                                                        <tr>
+                                                                                            <td>
+                                                                                                <a href="https://www.webmotors.com.br/servicos-automotivos/home?utm_id=506368&utm_source=salesforce&utm_medium=email&utm_campaing=vender_em_pt_pro_se_fundo_ab_ge_incentivo-whatsapp-vender-20off"
+                                                                                                    target="_blank"><img
+                                                                                                        src="https://image.relacionamento.webmotors.com.br/lib/fe5f15707c62027c741c/m/1/9dc93250-3db2-4714-8a3d-0c2b744ce360.png"
+                                                                                                        alt="Cuidar"
+                                                                                                        style="display:block;border: 0;width: 22px;"
+                                                                                                        width="22"></a>
+                                                                                            </td>
+                                                                                            <td
+                                                                                                style="padding-left:12px;font-size:17px;color:#000;font-family: 'Figtree', Arial, sans-serif;line-height:16.8px;">
+                                                                                                <a href="https://www.webmotors.com.br/servicos-automotivos/home?utm_id=506368&utm_source=salesforce&utm_medium=email&utm_campaing=vender_em_pt_pro_se_fundo_ab_ge_incentivo-whatsapp-vender-20off"
+                                                                                                    target="_blank"
+                                                                                                    style="text-decoration:none;color:#000;"><span
+                                                                                                        style="text-decoration:none;color:#000;">Cuidar</span></a>
+                                                                                            </td>
+                                                                                        </tr>
+                                                                                    </table>
+                                                                                </td>
+                                                                            </tr>
+                                                                        </table>
+                                                                    </td>
+                                                                </tr>
+                                                            </table>
+                                                        </td>
+                                                    </tr>
+                                                </table>
+                                            </td>
+                                        </tr>
+                                    </table>
+                                </td>
+                            </tr>
+                        </table>
+                    </td>
+                </tr>
+            </table>
+
+            <table align="center" cellpadding="0" cellspacing="0" width="600">
+                <tbody>
+                    <tr>
+                        <td style="background: #E22446; padding: 50px;">
+                            <table align="center" cellpadding="0" cellspacing="0" width="600">
+                                <tbody>
+                                    <tr>
+                                        <td style="width: 281px;" valign="top"><a
+                                                href="https://www.webmotors.com.br/financiamento/simulador-financiamento?utm_id=506368&utm_source=salesforce&utm_medium=email&utm_campaing=vender_em_pt_pro_se_fundo_ab_ge_incentivo-whatsapp-vender-20off"
+                                                target="_blank"><img alt="Uma empresa CAR Group"
+                                                    src="https://image.relacionamento.webmotors.com.br/lib/fe5f15707c62027c741c/m/1/c03eea72-2abd-4d25-af3d-a8c6cbb8a1f4.png"
+                                                    style="width: 281px; display: block; border: 0;" width="281" /></a>
+                                        </td>
+
+                                        <td style="width:66px;" width="66">&nbsp;</td>
+
+                                        <td>
+                                            <img
+                                                src="https://image.relacionamento.webmotors.com.br/lib/fe5f15707c62027c741c/m/1/61e988c5-d41e-4b91-baeb-48b530c5c9ce.png">
+                                        </td>
+
+                                        <td>
+
+
+                                            <table cellpadding="0" cellspacing="0">
+                                                <tbody>
+                                                    <tr>
+                                                        <td
+                                                            style="font-size:12px;color:#fff;font-family: 'Figtree', Arial, sans-serif;line-height:18px;">
+                                                            Leve a gestão da sua<br>
+                                                            loja para o celular.<br>
+                                                            <b>Baixe o app Cockpit!</b>
+
+                                                        </td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td style="padding-top: 8px;">
+                                                            <table cellpadding="0" cellspacing="0">
+                                                                <tbody>
+                                                                    <tr>
+                                                                        <td>
+                                                                            <a href="https://play.google.com/store/apps/details?id=br.com.webmotors.webmotorsrevendedor.production&hl=en_US"
+                                                                                target="_blank">
+                                                                                <img src="https://image.relacionamento.webmotors.com.br/lib/fe5f15707c62027c741c/m/1/127cf2eb-9716-4722-ae74-293da519f08d.png"
+                                                                                    width="24"
+                                                                                    style="width:100%; max-width:24px;display:block;border:0;">
+                                                                            </a>
+                                                                        </td>
+                                                                        <td width="25" style="width:25px;">&nbsp;</td>
+                                                                        <td>
+                                                                            <a href="https://apps.apple.com/us/app/cockpit/id1069917512"
+                                                                                target="_blank">
+                                                                                <img src="https://image.relacionamento.webmotors.com.br/lib/fe5f15707c62027c741c/m/1/64e4ec76-0d4e-409d-b5bc-e0cebf0dd212.png"
+                                                                                    width="23"
+                                                                                    style="width:100%; max-width:23px;display:block;border:0;">
+                                                                            </a>
+                                                                        </td>
+                                                                    </tr>
+                                                            </table>
+                                                        </td>
+                                                    </tr>
+
+
+                                            </table>
+                                        </td>
+                                    </tr>
+
+                            </table>
+                            <table cellpadding="0" cellspacing="0" align="center">
+                                <tr>
+                                    <td colspan="3" style="padding:34px 0 16px 0;">
+                                        <hr style="border:0;border-top:1px solid #FFFFFF;margin:0;">
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td align="center"
+                                        style="padding: 0px 0 5px 0; text-align: center; margin: 0 auto; font-family: Poppins, Verdana,Geneva,sans-serif; font-style: normal; font-weight: 100; font-size: 11px; text-align: center; color: #ffffff">
+                                        Caso não deseje mais receber mensagens da Webmotors, <a
+                                            href="https://cloud.relacionamento.webmotors.com.br/optout?email=%%emailaddr%%&url=%%=CloudPagesURL(2646)=%%"
+                                            target="_blank" style="color:#FFFFFF">clique aqui</a> para se descadastrar.
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td align="center"
+                                        style="padding: 20px 0 5px 0; text-align: center; margin: 0 auto;  font-family: Poppins, Verdana,Geneva,sans-serif; font-style: normal; font-weight: 100; font-size: 11px; text-align: center; color: #ffffff">
+                                        Este email foi enviado com 💖 pela equipe Webmotors S.A. ©2024. Todos os
+                                        direitos
+                                        reservados. <br>
+                                        Endereço: Av. Pres. Juscelino Kubitschek, 2235 - 7º andar Vila Olímpia São Paulo
+                                        - SP.
+                                        CEP:
+                                        04543-011.</td>
+                                </tr>
+                            </table>
+                        </td>
+                    </tr>
+                    <custom name="opencounter" type="tracking" />
+                </tbody>
+            </table>
+        </td>
+    </tr>
+</table>

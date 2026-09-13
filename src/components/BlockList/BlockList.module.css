@@ -6,7 +6,8 @@
     padding: 16px;
 
     height: 100%;
-    overflow-y: auto;
+    min-height: 0; /* essencial: sem isso, o flex item não encolhe e o scroll vaza pro pai */
+    overflow: hidden; /* o próprio blockList nunca rola — só .items rola por dentro */
 }
 
 .header {
@@ -17,6 +18,8 @@
     padding-bottom: 12px;
 
     border-bottom: 1px solid #e5e5e5;
+
+    flex-shrink: 0; /* fixo, nunca encolhe nem é empurrado pelo conteúdo */
 }
 
 .title {
@@ -55,6 +58,14 @@
 
     font-size: 11px;
     font-weight: 600;
+}
+
+/* Wrapper novo: ocupa todo o espaço restante entre header e addSection,
+   e é o único elemento que efetivamente rola. */
+.scrollArea {
+    flex: 1;
+    min-height: 0; /* essencial para overflow funcionar dentro de flex */
+    overflow-y: auto;
 }
 
 .items {
@@ -100,8 +111,9 @@
 }
 
 .addSection {
-    margin-top: auto;
-    padding-top: 4px;
+    flex-shrink: 0; /* fixo, sempre visível no rodapé do painel */
+    padding-top: 12px;
+    border-top: 1px solid #e5e5e5;
 }
 
 .addLabel {

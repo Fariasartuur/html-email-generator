@@ -25,6 +25,18 @@ const BLOCK_TYPES = {
         description: 'Duas ou mais imagens lado a lado',
         icon: '▦',
     },
+
+    amp: {
+        label: 'AMPscript',
+        description: 'Código AMPscript do Salesforce',
+        icon: '%%',
+    },
+
+    'raw-html': {
+        label: 'HTML',
+        description: 'Bloco de HTML personalizado',
+        icon: '</>',
+    },
 }
 
 const BlockList = ({
@@ -81,49 +93,51 @@ const BlockList = ({
                 </span>
             </div>
 
-            {blocks.length === 0 ? (
-                <div className={styles.emptyState}>
-                    <div className={styles.emptyIcon}>
-                        ✨
-                    </div>
-
-                    <strong>
-                        Seu e-mail está vazio
-                    </strong>
-
-                    <p>
-                        Comece adicionando uma imagem ou um
-                        grupo de imagens.
-                    </p>
-                </div>
-            ) : (
-                <DndContext
-                    collisionDetection={closestCenter}
-                    onDragEnd={handleDragEnd}
-                >
-                    <SortableContext
-                        items={blocks.map((block) => block.id)}
-                        strategy={verticalListSortingStrategy}
-                    >
-                        <div className={styles.items}>
-                            {blocks.map((block, index) => (
-                                <BlockListItem
-                                    key={block.id}
-                                    block={block}
-                                    index={index}
-                                    isExpanded={block.id === selectedBlockId}
-                                    selectedBlockId={selectedBlockId}
-                                    selectedImageId={selectedImageId}
-                                    onSelectBlock={onSelectBlock}
-                                    onSelectImage={onSelectImage}
-                                    onReorderImages={onReorderImages}
-                                    onRemoveImage={onRemoveImage}
-                                />
-                            ))}
+            <div className={styles.scrollArea}>
+                {blocks.length === 0 ? (
+                    <div className={styles.emptyState}>
+                        <div className={styles.emptyIcon}>
+                            ✨
                         </div>
-                    </SortableContext>
-                </DndContext>
-            )}
+
+                        <strong>
+                            Seu e-mail está vazio
+                        </strong>
+
+                        <p>
+                            Comece adicionando uma imagem ou um
+                            grupo de imagens.
+                        </p>
+                    </div>
+                ) : (
+                    <DndContext
+                        collisionDetection={closestCenter}
+                        onDragEnd={handleDragEnd}
+                    >
+                        <SortableContext
+                            items={blocks.map((block) => block.id)}
+                            strategy={verticalListSortingStrategy}
+                        >
+                            <div className={styles.items}>
+                                {blocks.map((block, index) => (
+                                    <BlockListItem
+                                        key={block.id}
+                                        block={block}
+                                        index={index}
+                                        isExpanded={block.id === selectedBlockId}
+                                        selectedBlockId={selectedBlockId}
+                                        selectedImageId={selectedImageId}
+                                        onSelectBlock={onSelectBlock}
+                                        onSelectImage={onSelectImage}
+                                        onReorderImages={onReorderImages}
+                                        onRemoveImage={onRemoveImage}
+                                    />
+                                ))}
+                            </div>
+                        </SortableContext>
+                    </DndContext>
+                )}
+            </div>
 
             <div className={styles.addSection}>
 

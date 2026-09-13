@@ -1,43 +1,119 @@
+
 .container {
     display: flex;
     flex-direction: column;
+
     height: 100%;
+    min-height: 0;
+
+    overflow: hidden;
 }
 
 .toolbar {
     display: flex;
     justify-content: space-between;
     align-items: center;
+
     margin-bottom: 8px;
+
+    flex-shrink: 0;
 }
 
 .label {
     font-size: 12px;
     font-weight: 600;
+
     color: #555;
+
     text-transform: uppercase;
     letter-spacing: 0.5px;
 }
 
 .copyButton {
     padding: 6px 14px;
+
     border-radius: 6px;
     border: 1px solid #ccc;
+
     background: white;
+
     cursor: pointer;
+
     font-size: 12px;
 }
 
-.textarea {
+.editorWrapper {
     flex: 1;
+
     width: 100%;
-    resize: none;
-    font-family: "SF Mono", Consolas, monospace;
-    font-size: 12px;
-    padding: 12px;
+    min-width: 0;
+    min-height: 0;
+
+    overflow: hidden;
+
     border: 1px solid #eee;
     border-radius: 8px;
+
     background: #fafafa;
-    color: #333;
+
     box-sizing: border-box;
 }
+
+/*
+ * Wrapper criado pelo @uiw/react-codemirror.
+ * Esse nível estava faltando.
+ */
+.editorWrapper > div {
+    height: 100%;
+    min-height: 0;
+}
+
+/*
+ * Editor interno do CodeMirror.
+ */
+.editorWrapper :global(.cm-editor) {
+    height: 100%;
+    min-height: 0;
+}
+
+/*
+ * É este elemento que realmente faz o scroll.
+ */
+.editorWrapper :global(.cm-scroller) {
+    height: 100%;
+    min-height: 0;
+
+    overflow: auto;
+
+    font-family: "SF Mono", Consolas, monospace;
+    font-size: 12px;
+}
+
+/*
+ * Área onde o código é escrito.
+ */
+.editorWrapper :global(.cm-content) {
+    padding: 12px;
+}
+
+.editorWrapper :global(.cm-focused) {
+    outline: none;
+}
+
+.syncError {
+    margin-top: 8px;
+
+    padding: 8px 10px;
+
+    background: #fff3e0;
+
+    border: 1px solid #ffcc80;
+    border-radius: 6px;
+
+    font-size: 12px;
+
+    color: #7a4a00;
+
+    flex-shrink: 0;
+}
+

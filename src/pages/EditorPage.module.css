@@ -19,20 +19,71 @@
 }
 
 .columns {
+    display: flex;
+
     flex: 1;
-    display: grid;
-    grid-template-columns: 350px 350px 1fr;
-    overflow: none;
+
+    width: 100%;
+    min-width: 0;
+    min-height: 0;
+
+    overflow: hidden;
 }
 
 .column {
-    border-right: 1px solid #eee;
-    overflow-y: auto;
+    min-width: 220px;
+    min-height: 0;
+
+    overflow: hidden;
+
+    display: flex;
+    flex-direction: column;
+
+    flex-shrink: 0;
+}
+
+/* Componentes que ainda não têm seu próprio padding interno (BlockConfigPanel,
+   ImageConfigPanel, e o texto de emptyState) usam esta classe auxiliar no
+   wrapper para recuperar o respiro visual que antes vinha do .column. */
+.columnPadded {
     padding: 12px;
+    overflow-y: auto;
+    height: 100%;
+    min-height: 0;
 }
 
 .column:last-child {
-    border-right: none;
+    flex: 1;
+}
+
+.resizer {
+    width: 5px;
+
+    flex-shrink: 0;
+
+    cursor: col-resize;
+
+    background: #eee;
+
+    position: relative;
+
+    transition: background 0.15s ease;
+}
+
+.resizer:hover {
+    background: #ccc;
+}
+
+.resizer::after {
+    content: '';
+
+    position: absolute;
+
+    top: 0;
+    bottom: 0;
+
+    left: -3px;
+    right: -3px;
 }
 
 .centeredState {
@@ -50,6 +101,7 @@
     text-align: center;
     margin-top: 40px;
     font-size: 14px;
+    padding: 0 12px;
 }
 
 .headerActions {
@@ -59,6 +111,8 @@
     margin-left: auto;
 }
 
+.importButton,
+.exportButton,
 .previewToggleButton,
 .settingsButton,
 .helpButton {
@@ -87,15 +141,63 @@
         color 0.15s ease;
 }
 
-.previewToggleButton {
-    width: 100px;
-    
+.importButton,
+.exportButton {
+    width: 120px;
 }
 
+.previewToggleButton {
+    width: 100px;
+}
+
+.importButton:hover,
+.exportButton:hover,
 .previewToggleButton:hover,
 .settingsButton:hover,
 .helpButton:hover {
     background: #f5f5f5;
     border-color: #ccc;
     color: #222;
+}
+
+.tabs {
+    display: flex;
+    gap: 8px;
+    padding: 12px 12px 0;
+    flex-shrink: 0;
+}
+
+.tabContent {
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+}
+
+.tab {
+    background: #fff;
+    border: 1px solid #ddd;
+    color: #666;
+    border-radius: 6px;
+    padding: 6px 12px;
+    cursor: pointer;
+    outline: none;
+}
+
+.tab:hover {
+    background: #f5f5f5;
+    border-color: #ccc;
+    color: #222;
+}
+
+.activeTab {
+    background: #f5f5f5;
+    border: 1px solid #ccc;
+    color: #222;
+    cursor: pointer;
+    border-radius: 6px;
+    padding: 6px 12px;
+    box-shadow: inset 0 0 0 1px #ccc;
 }

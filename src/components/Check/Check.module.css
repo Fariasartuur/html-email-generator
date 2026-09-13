@@ -1,0 +1,913 @@
+.check {
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+
+    display: flex;
+    flex-direction: column;
+
+    overflow: hidden;
+
+    color: #222;
+    background: #fff;
+}
+
+
+/* =========================
+   HEADER
+========================= */
+
+.topBar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    padding: 4px 2px 14px;
+
+    flex-shrink: 0;
+}
+
+.title {
+    margin: 0;
+
+    font-size: 18px;
+    line-height: 1.2;
+    font-weight: 650;
+
+    color: #222;
+}
+
+.subtitle {
+    margin: 4px 0 0;
+
+    font-size: 12px;
+    color: #888;
+}
+
+.analyzing {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+
+    font-size: 12px;
+    color: #888;
+}
+
+
+/* =========================
+   SPINNER
+========================= */
+
+.spinner {
+    width: 18px;
+    height: 18px;
+
+    border: 2px solid #e5e5e5;
+    border-top-color: #333;
+    border-radius: 50%;
+
+    animation: spin 0.7s linear infinite;
+}
+
+.smallSpinner {
+    width: 12px;
+    height: 12px;
+
+    border: 2px solid #e5e5e5;
+    border-top-color: #555;
+    border-radius: 50%;
+
+    animation: spin 0.7s linear infinite;
+}
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+
+/* =========================
+   PROVEDORES
+========================= */
+
+.providerBar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    padding: 10px;
+
+    margin-bottom: 12px;
+
+    border: 1px solid #e7e7e7;
+    border-radius: 8px;
+
+    background: #fafafa;
+
+    flex-shrink: 0;
+}
+
+.providerLabel {
+    font-size: 12px;
+    font-weight: 600;
+
+    color: #777;
+
+    white-space: nowrap;
+}
+
+.providerTabs {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+
+    overflow-x: auto;
+}
+
+.provider,
+.providerActive {
+    border: none;
+    border-radius: 6px;
+
+    padding: 6px 10px;
+
+    background: transparent;
+    color: #777;
+
+    font-size: 12px;
+    font-weight: 500;
+
+    white-space: nowrap;
+
+    cursor: pointer;
+
+    transition:
+        background 0.15s ease,
+        color 0.15s ease;
+}
+
+.provider:hover {
+    background: #eee;
+    color: #333;
+}
+
+.providerActive {
+    background: #fff;
+    color: #222;
+
+    box-shadow:
+        0 1px 2px rgba(0, 0, 0, 0.06),
+        0 0 0 1px #ddd;
+}
+
+
+/* =========================
+   STATUS
+========================= */
+
+.status {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    min-height: 68px;
+
+    padding: 12px 14px;
+
+    margin-bottom: 14px;
+
+    border: 1px solid #e7e7e7;
+    border-radius: 8px;
+
+    flex-shrink: 0;
+}
+
+.statusMain {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+}
+
+.statusIcon {
+    width: 34px;
+    height: 34px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 7px;
+
+    font-size: 17px;
+    font-weight: 700;
+}
+
+.statusMain strong {
+    display: block;
+
+    font-size: 14px;
+    font-weight: 650;
+}
+
+.statusMain span {
+    display: block;
+
+    margin-top: 3px;
+
+    font-size: 12px;
+    color: #777;
+}
+
+.statuserror {
+    background: #fffafa;
+    border-color: #f0d8d8;
+}
+
+.statuserror .statusIcon {
+    background: #fdeaea;
+    color: #c62828;
+}
+
+.statuswarning {
+    background: #fffdf7;
+    border-color: #eee1c7;
+}
+
+.statuswarning .statusIcon {
+    background: #fff2d4;
+    color: #a76a00;
+}
+
+.statussuccess {
+    background: #f9fdf9;
+    border-color: #dbeadd;
+}
+
+.statussuccess .statusIcon {
+    background: #e5f5e7;
+    color: #2e7d32;
+}
+
+.statusStats {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+
+.statusStat {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+}
+
+.statusStat span {
+    font-size: 10px;
+    color: #999;
+}
+
+.statusStat strong {
+    margin-top: 2px;
+
+    font-size: 16px;
+    font-weight: 650;
+    color: #333;
+}
+
+
+/* =========================
+   CONTENT
+========================= */
+
+.content {
+    flex: 1;
+    min-height: 0;
+
+    overflow-y: auto;
+
+    padding-right: 3px;
+    padding-bottom: 20px;
+}
+
+.content::-webkit-scrollbar {
+    width: 6px;
+}
+
+.content::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.content::-webkit-scrollbar-thumb {
+    background: #ddd;
+    border-radius: 10px;
+}
+
+.content::-webkit-scrollbar-thumb:hover {
+    background: #ccc;
+}
+
+
+/* =========================
+   SECTIONS
+========================= */
+
+.section {
+    padding: 14px;
+
+    margin-bottom: 10px;
+
+    border: 1px solid #e8e8e8;
+    border-radius: 8px;
+
+    background: #fff;
+}
+
+.sectionHeader {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    margin-bottom: 11px;
+}
+
+.sectionHeader h3 {
+    margin: 0;
+
+    font-size: 13px;
+    font-weight: 650;
+
+    color: #333;
+}
+
+.sectionHeader span {
+    display: block;
+
+    margin-top: 3px;
+
+    font-size: 11px;
+    color: #999;
+}
+
+.sectionBadge {
+    min-width: 22px;
+    height: 22px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 0 6px;
+
+    border-radius: 5px;
+
+    background: #f2f2f2;
+    color: #666;
+
+    font-size: 11px;
+    font-weight: 650;
+}
+
+
+/* =========================
+   SALESFORCE
+========================= */
+
+.salesforceLogo {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    height: 24px;
+
+    padding: 0 8px;
+
+    border-radius: 5px;
+
+    background: #f2f2f2;
+    color: #777;
+
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.4px;
+}
+
+.salesforceChecks {
+    display: flex;
+    flex-direction: column;
+
+    border: 1px solid #eee;
+    border-radius: 7px;
+
+    overflow: hidden;
+}
+
+.salesforceCheck {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    padding: 11px;
+
+    border-bottom: 1px solid #eee;
+
+    background: #fafafa;
+}
+
+.salesforceCheck:last-child {
+    border-bottom: none;
+}
+
+.salesforceSuccessIcon,
+.salesforceWarningIcon {
+    width: 24px;
+    height: 24px;
+
+    flex-shrink: 0;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 5px;
+
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.salesforceSuccessIcon {
+    background: #e5f5e7;
+    color: #2e7d32;
+}
+
+.salesforceWarningIcon {
+    background: #fff2d4;
+    color: #9a6500;
+}
+
+.salesforceCheckBody {
+    flex: 1;
+    min-width: 0;
+}
+
+.salesforceCheckBody strong {
+    display: block;
+
+    font-size: 12px;
+    font-weight: 600;
+
+    color: #444;
+}
+
+.salesforceCheckBody p {
+    margin: 3px 0 0;
+
+    font-size: 11px;
+    line-height: 1.4;
+
+    color: #777;
+}
+
+.salesforceSuccessBadge,
+.salesforceWarningBadge {
+    flex-shrink: 0;
+
+    padding: 4px 7px;
+
+    border-radius: 5px;
+
+    font-size: 10px;
+    font-weight: 600;
+}
+
+.salesforceSuccessBadge {
+    background: #e5f5e7;
+    color: #2e7d32;
+}
+
+.salesforceWarningBadge {
+    background: #fff2d4;
+    color: #9a6500;
+}
+
+
+/* =========================
+   ISSUES
+========================= */
+
+.issues {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.issue {
+    display: flex;
+    gap: 10px;
+
+    padding: 9px 10px;
+
+    border-radius: 6px;
+
+    background: #fafafa;
+}
+
+.issueIcon {
+    width: 22px;
+    height: 22px;
+
+    flex-shrink: 0;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 5px;
+
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.issueerror {
+    background: #fdeaea;
+    color: #c62828;
+}
+
+.issuewarning {
+    background: #fff2d4;
+    color: #9a6500;
+}
+
+.issueinfo {
+    background: #eaf2fd;
+    color: #2865a8;
+}
+
+.issueBody {
+    min-width: 0;
+    flex: 1;
+}
+
+.issueTop {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.issueTop strong {
+    font-size: 12px;
+    font-weight: 600;
+
+    color: #444;
+
+    text-transform: capitalize;
+}
+
+.issueBody p {
+    margin: 3px 0 0;
+
+    font-size: 11px;
+    line-height: 1.45;
+
+    color: #777;
+}
+
+.client {
+    padding: 2px 5px;
+
+    border-radius: 4px;
+
+    background: #eee;
+
+    font-size: 9px;
+    color: #777;
+
+    white-space: nowrap;
+}
+
+.suggestion {
+    margin-top: 7px;
+
+    padding-top: 7px;
+
+    border-top: 1px solid #eee;
+
+    font-size: 10px;
+    line-height: 1.4;
+
+    color: #777;
+}
+
+
+/* =========================
+   LINKS
+========================= */
+
+.linkStats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+
+    border: 1px solid #eee;
+    border-radius: 6px;
+
+    overflow: hidden;
+}
+
+.linkStats > div {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+
+    padding: 10px;
+
+    border-right: 1px solid #eee;
+}
+
+.linkStats > div:last-child {
+    border-right: none;
+}
+
+.linkStats strong {
+    font-size: 16px;
+    font-weight: 650;
+    color: #333;
+}
+
+.linkStats span {
+    margin-top: 2px;
+
+    font-size: 10px;
+    color: #999;
+}
+
+.linkWarning {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+
+    margin-top: 8px;
+
+    padding: 9px;
+
+    border-radius: 6px;
+
+    background: #fff8ed;
+}
+
+.linkWarning > span {
+    width: 18px;
+    height: 18px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    flex-shrink: 0;
+
+    border-radius: 4px;
+
+    background: #fff0d0;
+    color: #a76a00;
+
+    font-size: 10px;
+    font-weight: 700;
+}
+
+.linkWarning p {
+    margin: 1px 0 0;
+
+    font-size: 11px;
+    line-height: 1.4;
+
+    color: #777;
+}
+
+.linkWarning code {
+    padding: 1px 4px;
+
+    border-radius: 3px;
+
+    background: #f0eadf;
+
+    font-size: 10px;
+}
+
+
+/* =========================
+   EMAIL STATS
+========================= */
+
+.emailStats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+
+    border: 1px solid #eee;
+    border-radius: 6px;
+
+    overflow: hidden;
+}
+
+.emailStats > div {
+    padding: 10px;
+
+    border-right: 1px solid #eee;
+}
+
+.emailStats > div:last-child {
+    border-right: none;
+}
+
+.emailStats span {
+    display: block;
+
+    font-size: 10px;
+    color: #999;
+}
+
+.emailStats strong {
+    display: block;
+
+    margin-top: 3px;
+
+    font-size: 13px;
+    font-weight: 650;
+
+    color: #333;
+}
+
+
+/* =========================
+   EMPTY
+========================= */
+
+.empty {
+    height: 100%;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    text-align: center;
+
+    color: #888;
+}
+
+.emptyIcon {
+    width: 42px;
+    height: 42px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    margin-bottom: 12px;
+
+    border: 1px solid #ddd;
+    border-radius: 10px;
+
+    color: #999;
+
+    font-size: 18px;
+}
+
+.empty h2 {
+    margin: 0;
+
+    font-size: 15px;
+    font-weight: 600;
+
+    color: #444;
+}
+
+.empty p {
+    max-width: 300px;
+
+    margin: 6px 0 0;
+
+    font-size: 12px;
+    line-height: 1.5;
+
+    color: #999;
+}
+
+
+/* =========================
+   ERROR
+========================= */
+
+.errorBox {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+
+    padding: 14px;
+
+    border: 1px solid #f0d8d8;
+    border-radius: 8px;
+
+    background: #fffafa;
+}
+
+.errorIcon {
+    width: 24px;
+    height: 24px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    flex-shrink: 0;
+
+    border-radius: 5px;
+
+    background: #fdeaea;
+    color: #c62828;
+
+    font-weight: 700;
+}
+
+.errorBox strong {
+    display: block;
+
+    font-size: 13px;
+    color: #444;
+}
+
+.errorBox p {
+    margin: 3px 0 0;
+
+    font-size: 11px;
+    color: #888;
+}
+
+
+/* =========================
+   LOADING
+========================= */
+
+.loading {
+    width: 100%;
+    height: 100%;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    gap: 10px;
+
+    color: #888;
+}
+
+.loading p {
+    margin: 0;
+
+    font-size: 12px;
+}
+
+
+/* =========================
+   RESPONSIVO
+========================= */
+
+@media (max-width: 900px) {
+    .providerBar {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 7px;
+    }
+
+    .status {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .statusStats {
+        width: 100%;
+        justify-content: flex-start;
+    }
+}
+
+@media (max-width: 600px) {
+    .salesforceCheck {
+        align-items: flex-start;
+    }
+
+    .salesforceSuccessBadge,
+    .salesforceWarningBadge {
+        align-self: flex-start;
+    }
+
+    .emailStats {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .emailStats > div:nth-child(2) {
+        border-right: none;
+    }
+
+    .emailStats > div:nth-child(-n + 2) {
+        border-bottom: 1px solid #eee;
+    }
+}
