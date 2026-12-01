@@ -1,3 +1,4 @@
+import { calculateBlockWidths } from '../../utils/rounding'
 import ImageConfigPanel from '../ImageConfigPanel/ImageConfigPanel'
 import AmpConfigPanel from '../AmpConfigPanel/AmpConfigPanel'
 import RawHtmlConfigPanel from '../RawHtmlConfigPanel/RawHtmlConfigPanel'
@@ -111,6 +112,19 @@ const BlockConfigPanel = ({
 
     if (block.type === 'group') {
 
+        const originalsSum = block.images.reduce(
+            (acc, image) => acc + (image.originalWidth || 0),
+            0
+        )
+
+        const isAutoSource = block.sourceWidth == null
+
+        const { widths: finalWidths } = calculateBlockWidths(
+            block.images.map((image) => image.originalWidth || 0),
+            block.sourceWidth,
+            block.targetWidth
+        )
+
         return (
             <div className={styles.panel}>
 
@@ -130,24 +144,44 @@ const BlockConfigPanel = ({
                 </div>
 
 
-                <label className={styles.field}>
+                <div className={styles.field}>
 
                     <span>
                         Largura da arte original (sourceWidth)
                     </span>
 
-                    <input
-                        type="number"
-                        value={block.sourceWidth}
-                        onChange={(event) =>
-                            handleFieldChange(
-                                'sourceWidth',
-                                Number(event.target.value)
-                            )
-                        }
-                    />
+                    <label className={styles.checkbox}>
+                        <input
+                            type="checkbox"
+                            checked={isAutoSource}
+                            onChange={(event) =>
+                                handleFieldChange(
+                                    'sourceWidth',
+                                    event.target.checked
+                                        ? null
+                                        : (originalsSum || block.targetWidth)
+                                )
+                            }
+                        />
+                        Automático (soma das imagens: {originalsSum || '—'} px)
+                    </label>
 
-                </label>
+                    {!isAutoSource && (
+                        <input
+                            type="number"
+                            value={block.sourceWidth ?? ''}
+                            onChange={(event) =>
+                                handleFieldChange(
+                                    'sourceWidth',
+                                    event.target.value === ''
+                                        ? null
+                                        : Number(event.target.value)
+                                )
+                            }
+                        />
+                    )}
+
+                </div>
 
 
                 <label className={styles.field}>
@@ -168,6 +202,14 @@ const BlockConfigPanel = ({
                     />
 
                 </label>
+
+
+                {finalWidths.length > 0 && (
+                    <p className={styles.hint}>
+                        Larguras finais: {finalWidths.join(' · ')} px
+                        (soma {finalWidths.reduce((a, b) => a + b, 0)} px)
+                    </p>
+                )}
 
 
                 <button

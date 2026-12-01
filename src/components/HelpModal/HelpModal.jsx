@@ -94,10 +94,10 @@ const HelpModal = ({ onClose }) => {
                         <span>⚠️</span>
 
                         <p>
-                            <strong>Atenção:</strong> os dados do projeto são
-                            mantidos apenas enquanto esta página estiver aberta.
-                            Se você recarregar ou fechar a página, seu trabalho
-                            será perdido.
+                            <strong>Atenção:</strong> o projeto aberto fica salvo
+                            automaticamente neste navegador. Para guardar uma
+                            cópia ou levar para outro computador, use
+                            Exportar JSON.
                         </p>
                     </div>
                 </div>

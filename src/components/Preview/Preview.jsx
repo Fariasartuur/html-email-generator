@@ -2,11 +2,23 @@ import styles from './Preview.module.css'
 
 import { useState, useRef, useEffect } from 'react'
 
+import BackdropPicker from '../BackdropPicker/BackdropPicker'
+import { useBackdrop } from '../../hooks/useTheme'
+
+// Fundo aplicado atrás do email dentro do iframe. Só afeta a visualização,
+// nunca o HTML gerado.
+const BACKDROP_CSS = {
+    light: '#ffffff',
+    dark: '#1a1a1a',
+    checker: 'repeating-conic-gradient(#d9d9d9 0% 25%, #ffffff 0% 50%) 0 0 / 16px 16px',
+}
+
 const Preview = ({ html }) => {
 
     const iframeRef = useRef(null)
 
     const [zoom, setZoom] = useState(80)
+    const [backdrop, setBackdrop] = useBackdrop('preview', 'light')
 
     const handleZoomOut = () => {
         setZoom((current) =>
@@ -43,6 +55,13 @@ const Preview = ({ html }) => {
 
             iframeDocument.body.style.zoom =
                 `${zoom}%`
+
+            // O email é sempre renderizado em esquema claro, independente
+            // do tema da interface; só o fundo de trás muda.
+            iframeDocument.documentElement.style.colorScheme = 'light'
+            iframeDocument.documentElement.style.background =
+                BACKDROP_CSS[backdrop]
+            iframeDocument.documentElement.style.minHeight = '100%'
 
 
             const handleLinkClick = (event) => {
@@ -108,7 +127,7 @@ const Preview = ({ html }) => {
             cleanupLinks?.()
         }
 
-    }, [zoom, html])
+    }, [zoom, html, backdrop])
 
 
     return (
@@ -121,6 +140,11 @@ const Preview = ({ html }) => {
                 </span>
 
                 <div className={styles.controls}>
+
+                    <BackdropPicker
+                        value={backdrop}
+                        onChange={setBackdrop}
+                    />
 
                     <button
                         className={styles.button}
@@ -159,6 +183,7 @@ const Preview = ({ html }) => {
                 <iframe
                     ref={iframeRef}
                     className={styles.iframe}
+                    style={{ background: BACKDROP_CSS[backdrop], colorScheme: 'light' }}
                     srcDoc={html}
                     title="Preview"
                     sandbox="allow-same-origin"

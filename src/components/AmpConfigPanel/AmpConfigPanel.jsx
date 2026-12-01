@@ -1,4 +1,6 @@
 import CodeMirror from '@uiw/react-codemirror'
+import { oneDark } from '@codemirror/theme-one-dark'
+import { useTheme } from '../../hooks/useTheme'
 
 import styles from './AmpConfigPanel.module.css'
 
@@ -6,6 +8,7 @@ const AmpConfigPanel = ({
     block,
     onChangeBlock,
 }) => {
+    const { theme } = useTheme()
 
     const handleChange = (value) => {
         onChangeBlock({
@@ -32,6 +35,7 @@ const AmpConfigPanel = ({
             <div className={styles.editorWrapper}>
 
                 <CodeMirror
+                    theme={theme === 'dark' ? oneDark : 'light'}
                     value={block.content || ''}
                     onChange={handleChange}
                     basicSetup={{

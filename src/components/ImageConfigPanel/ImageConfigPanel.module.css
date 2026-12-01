@@ -12,32 +12,32 @@
 }
 
 .field span {
-    color: #555;
+    color: var(--fg-muted);
     font-weight: 600;
 }
 
 .field input {
     padding: 8px 10px;
-    border: 1px solid #ddd;
+    border: 1px solid var(--border-strong);
     border-radius: 6px;
     font-size: 13px;
 }
 
 .hint {
     font-size: 12px;
-    color: #888;
+    color: var(--fg-subtle);
     margin: 0;
 }
 
 .error {
     font-size: 12px;
-    color: #b71c1c;
+    color: var(--danger-fg);
     margin: 0;
 }
 
 .segmented {
     display: flex;
-    border: 1px solid #ddd;
+    border: 1px solid var(--border-strong);
     border-radius: 6px;
     overflow: hidden;
 }
@@ -46,10 +46,10 @@
     flex: 1;
     padding: 8px;
     border: none;
-    background: white;
+    background: var(--bg-surface);
     cursor: pointer;
     font-size: 12px;
-    border-right: 1px solid #ddd;
+    border-right: 1px solid var(--border-strong);
 }
 
 .segmented button:last-child {
@@ -57,6 +57,6 @@
 }
 
 .active {
-    background: #1a1a1a !important;
-    color: white;
+    background: var(--bg-inverse) !important;
+    color: var(--fg-on-inverse);
 }

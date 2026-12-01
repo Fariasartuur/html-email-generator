@@ -1,0 +1,48 @@
+.picker {
+    display: inline-flex;
+    gap: 2px;
+    padding: 2px;
+    border: 1px solid var(--border-strong);
+    border-radius: 6px;
+    background: var(--bg-surface);
+}
+
+.option {
+    width: 26px;
+    height: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: none;
+    border-radius: 4px;
+    background: transparent;
+    cursor: pointer;
+    padding: 0;
+}
+
+.option:hover {
+    background: var(--bg-muted);
+}
+
+.active {
+    background: var(--bg-strong);
+}
+
+.swatch {
+    width: 14px;
+    height: 14px;
+    border-radius: 3px;
+    border: 1px solid var(--border-strong);
+}
+
+.swatchLight {
+    background: #ffffff;
+}
+
+.swatchDark {
+    background: #1a1a1a;
+}
+
+.swatchChecker {
+    background: repeating-conic-gradient(#bdbdbd 0% 25%, #ffffff 0% 50%) 0 0 / 7px 7px;
+}

@@ -10,6 +10,8 @@
 export const DEFAULT_SETTINGS = {
   defaultWidth: 600,
   baseUrl: "",
+  // padrão para preencher utm_content automaticamente: "filename" | "position" | "none"
+  utmContentPattern: "filename",
   utm: {
     source: "salesforce",
     medium: "email",
@@ -37,6 +39,8 @@ function normalizeImage(raw) {
     originalWidth: Number(raw?.originalWidth) || 0,
     originalHeight: Number(raw?.originalHeight) || 0,
     alt: raw?.alt || "",
+    // nome da fatia gerada pelo fatiador (ex.: "02_1"), usado para casar URLs
+    ...(raw?.sliceName ? { sliceName: String(raw.sliceName) } : {}),
     link: {
       mode: LINK_MODES.has(link.mode) ? link.mode : "none",
       path: link.path || "",
@@ -56,7 +60,8 @@ function normalizeBlock(raw, defaultWidth) {
   return {
     id,
     type: raw.type,
-    sourceWidth: Number(raw.sourceWidth) || defaultWidth,
+    // null = automático (soma das larguras originais das imagens)
+    sourceWidth: raw.sourceWidth == null || raw.sourceWidth === "" ? null : Number(raw.sourceWidth) || null,
     targetWidth: Number(raw.targetWidth) || defaultWidth,
     images: Array.isArray(raw.images) ? raw.images.map(normalizeImage) : [],
   };
