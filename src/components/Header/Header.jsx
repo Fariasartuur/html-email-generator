@@ -1,4 +1,4 @@
-const Header = ({styles, setIsHelpOpen, setIsSettingsOpen, onExportJson, onImportJson }) => {
+const Header = ({styles, setIsHelpOpen, setIsSettingsOpen, onExportJson, onImportJson, onNewProject }) => {
     const handleImportClick = () => {
         document.getElementById('json-file-input').click()
     }
@@ -29,6 +29,13 @@ const Header = ({styles, setIsHelpOpen, setIsSettingsOpen, onExportJson, onImpor
                     style={{ display: 'none' }}
                     onChange={handleFileChange}
                 />
+
+                <button
+                    className={styles.importButton}
+                    onClick={onNewProject}
+                >
+                    Novo projeto
+                </button>
 
                 <button
                     className={styles.importButton}

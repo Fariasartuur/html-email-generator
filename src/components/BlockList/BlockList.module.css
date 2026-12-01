@@ -206,3 +206,20 @@
 
     color: #888;
 }
+.bulkPasteButton {
+    width: 100%;
+    margin-top: 8px;
+    padding: 10px;
+    border: 1px dashed #bbb;
+    border-radius: 8px;
+    background: #fafafa;
+    color: #333;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.bulkPasteButton:hover {
+    background: #f0f0f0;
+    border-color: #999;
+}

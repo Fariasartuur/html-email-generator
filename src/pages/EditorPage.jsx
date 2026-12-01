@@ -13,6 +13,8 @@ import Check from '../components/Check/Check'
 import { generateHtml } from '../services/htmlGenerator'
 import { parseHtmlToBlocks } from '../services/htmlParser'
 import { makeDefaultProject, normalizeProject } from '../services/project'
+import { loadAutosave, saveAutosave, clearAutosave } from '../services/storage'
+import BulkPasteModal from '../components/BulkPasteModal/BulkPasteModal'
 
 import styles from './EditorPage.module.css'
 
@@ -39,7 +41,8 @@ function makeEmptyBlock(type, defaultWidth) {
     return {
         id: crypto.randomUUID(),
         type,
-        sourceWidth: defaultWidth,
+        // null = automático: soma das larguras originais das imagens do grupo
+        sourceWidth: null,
         targetWidth: defaultWidth,
         images: [],
     }
@@ -49,25 +52,46 @@ const EditorPage = () => {
     const [tab, setTab] = useState('html')
     const [isHelpOpen, setIsHelpOpen] = useState(false)
 
-    const [currentProject, setCurrentProject] = useState(makeDefaultProject)
+    const [currentProject, setCurrentProject] = useState(() => loadAutosave() ?? makeDefaultProject())
     const [htmlSyncError, setHtmlSyncError] = useState(null)
 
     const [selectedBlockId, setSelectedBlockId] = useState(null)
     const [selectedImageId, setSelectedImageId] = useState(null)
     const [isSettingsOpen, setIsSettingsOpen] = useState(false)
 
+    const [isBulkPasteOpen, setIsBulkPasteOpen] = useState(false)
+
+    // Autosave no navegador: o projeto aberto sobrevive a fechar/recarregar a aba.
     useEffect(() => {
-        const handleBeforeUnload = (event) => {
-            event.preventDefault()
-            event.returnValue = ''
-        }
+        const timeout = setTimeout(() => saveAutosave(currentProject), 400)
+        return () => clearTimeout(timeout)
+    }, [currentProject])
 
-        window.addEventListener('beforeunload', handleBeforeUnload)
-
-        return () => {
-            window.removeEventListener('beforeunload', handleBeforeUnload)
+    const handleNewProject = () => {
+        if (!window.confirm('Começar um projeto novo? O projeto atual será descartado (exporte o JSON antes se quiser guardar).')) {
+            return
         }
-    }, [])
+        const fresh = makeDefaultProject()
+        // mantém as configurações do cliente, só zera a campanha
+        fresh.settings = {
+            ...currentProject.settings,
+            utm: { ...currentProject.settings.utm, campaign: '' },
+        }
+        clearAutosave()
+        setCurrentProject(fresh)
+        setSelectedBlockId(null)
+        setSelectedImageId(null)
+        setHtmlSyncError(null)
+    }
+
+    const handleAddBlocks = (newBlocks) => {
+        updateCurrentProject((prev) => ({
+            ...prev,
+            blocks: [...prev.blocks, ...newBlocks],
+        }))
+        setSelectedBlockId(null)
+        setSelectedImageId(null)
+    }
 
     const columnsRef = useRef(null)
 
@@ -376,6 +400,7 @@ const EditorPage = () => {
                 setIsSettingsOpen={setIsSettingsOpen}
                 onExportJson={exportJson}
                 onImportJson={importJson}
+                onNewProject={handleNewProject}
             />
 
             <div className={styles.columns} ref={columnsRef}>
@@ -394,6 +419,7 @@ const EditorPage = () => {
                         onReorderImages={handleReorderImages}
                         onRemoveImage={handleRemoveImage}
                         onAddBlock={handleAddBlock}
+                        onOpenBulkPaste={() => setIsBulkPasteOpen(true)}
                     />
                 </div>
 
@@ -500,6 +526,17 @@ const EditorPage = () => {
                         updateCurrentProject(() => updatedProject)
                     }
                     onClose={() => setIsSettingsOpen(false)}
+                />
+            )}
+
+            {isBulkPasteOpen && (
+                <BulkPasteModal
+                    settings={currentProject.settings}
+                    existingImageBlocks={
+                        currentProject.blocks.filter((block) => block.images).length
+                    }
+                    onAddBlocks={handleAddBlocks}
+                    onClose={() => setIsBulkPasteOpen(false)}
                 />
             )}
 

@@ -49,6 +49,7 @@ const BlockList = ({
     onReorderImages,
     onRemoveImage,
     onAddBlock,
+    onOpenBulkPaste,
 }) => {
     const handleDragEnd = (event) => {
         const { active, over } = event
@@ -172,6 +173,13 @@ const BlockList = ({
                     )}
 
                 </div>
+
+                <button
+                    className={styles.bulkPasteButton}
+                    onClick={onOpenBulkPaste}
+                >
+                    📋 Colar várias URLs de uma vez
+                </button>
 
             </div>
 

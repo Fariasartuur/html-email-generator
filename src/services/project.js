@@ -10,6 +10,8 @@
 export const DEFAULT_SETTINGS = {
   defaultWidth: 600,
   baseUrl: "",
+  // padrão para preencher utm_content automaticamente: "filename" | "position" | "none"
+  utmContentPattern: "filename",
   utm: {
     source: "salesforce",
     medium: "email",
@@ -56,7 +58,8 @@ function normalizeBlock(raw, defaultWidth) {
   return {
     id,
     type: raw.type,
-    sourceWidth: Number(raw.sourceWidth) || defaultWidth,
+    // null = automático (soma das larguras originais das imagens)
+    sourceWidth: raw.sourceWidth == null || raw.sourceWidth === "" ? null : Number(raw.sourceWidth) || null,
     targetWidth: Number(raw.targetWidth) || defaultWidth,
     images: Array.isArray(raw.images) ? raw.images.map(normalizeImage) : [],
   };
