@@ -9,9 +9,22 @@ import { buildLink } from "./utmBuilder";
 const IMG_STYLE = (width) =>
     `display: block; max-width: ${width}px; min-width: ${width}px; width: 100%;`;
 
+/**
+ * Escapa texto livre para uso dentro de um atributo entre aspas duplas.
+ * Usado só no alt: src/href podem conter AMPscript (%%=...=%%) com aspas,
+ * que o SFMC precisa receber intactas.
+ */
+function escapeAttr(value) {
+    return String(value)
+        .replace(/&/g, "&amp;")
+        .replace(/"/g, "&quot;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+}
+
 function renderImage(image, width) {
     const style = IMG_STYLE(width);
-    const alt = image.alt || "";
+    const alt = escapeAttr(image.alt || "");
 
     return [
         `        <img`,

@@ -1,0 +1,90 @@
+/**
+ * project.js
+ *
+ * Formato do projeto e normalização de projetos vindos de fora (import de
+ * JSON). Garante que um arquivo antigo ou incompleto não derrube o editor:
+ * campos ausentes recebem o valor padrão, e um arquivo que nem parece um
+ * projeto é rejeitado com uma mensagem clara.
+ */
+
+export const DEFAULT_SETTINGS = {
+  defaultWidth: 600,
+  baseUrl: "",
+  utm: {
+    source: "salesforce",
+    medium: "email",
+    campaign: "",
+  },
+};
+
+export function makeDefaultProject() {
+  return {
+    id: crypto.randomUUID(),
+    name: "Novo projeto",
+    settings: structuredClone(DEFAULT_SETTINGS),
+    blocks: [],
+  };
+}
+
+const BLOCK_TYPES = new Set(["single", "group", "amp", "raw-html"]);
+const LINK_MODES = new Set(["none", "custom", "utm-global"]);
+
+function normalizeImage(raw) {
+  const link = raw?.link ?? {};
+  return {
+    id: raw?.id || crypto.randomUUID(),
+    url: raw?.url || "",
+    originalWidth: Number(raw?.originalWidth) || 0,
+    originalHeight: Number(raw?.originalHeight) || 0,
+    alt: raw?.alt || "",
+    link: {
+      mode: LINK_MODES.has(link.mode) ? link.mode : "none",
+      path: link.path || "",
+      href: link.href || "",
+      utmContent: link.utmContent || "",
+    },
+  };
+}
+
+function normalizeBlock(raw, defaultWidth) {
+  const id = raw.id || crypto.randomUUID();
+
+  if (raw.type === "amp" || raw.type === "raw-html") {
+    return { id, type: raw.type, content: raw.content || "" };
+  }
+
+  return {
+    id,
+    type: raw.type,
+    sourceWidth: Number(raw.sourceWidth) || defaultWidth,
+    targetWidth: Number(raw.targetWidth) || defaultWidth,
+    images: Array.isArray(raw.images) ? raw.images.map(normalizeImage) : [],
+  };
+}
+
+/**
+ * @param {unknown} raw - objeto lido de um JSON
+ * @returns {object} projeto completo e válido
+ * @throws {Error} se o objeto não tiver cara de projeto
+ */
+export function normalizeProject(raw) {
+  if (!raw || typeof raw !== "object" || !Array.isArray(raw.blocks)) {
+    throw new Error("Esse arquivo não parece um projeto do HTML Email Generator (faltou a lista de blocos).");
+  }
+
+  const settings = {
+    ...DEFAULT_SETTINGS,
+    ...(raw.settings ?? {}),
+    utm: { ...DEFAULT_SETTINGS.utm, ...(raw.settings?.utm ?? {}) },
+  };
+  settings.defaultWidth = Number(settings.defaultWidth) || DEFAULT_SETTINGS.defaultWidth;
+
+  return {
+    id: raw.id || crypto.randomUUID(),
+    name: raw.name || "Projeto importado",
+    settings,
+    blocks: raw.blocks
+      .filter((block) => block && BLOCK_TYPES.has(block.type))
+      .map((block) => normalizeBlock(block, settings.defaultWidth)),
+  };
+}

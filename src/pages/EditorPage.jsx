@@ -12,6 +12,7 @@ import Check from '../components/Check/Check'
 
 import { generateHtml } from '../services/htmlGenerator'
 import { parseHtmlToBlocks } from '../services/htmlParser'
+import { makeDefaultProject, normalizeProject } from '../services/project'
 
 import styles from './EditorPage.module.css'
 
@@ -44,26 +45,11 @@ function makeEmptyBlock(type, defaultWidth) {
     }
 }
 
-const DEFAULT_PROJECT = {
-    id: crypto.randomUUID(),
-    name: 'Novo projeto',
-    settings: {
-        defaultWidth: 600,
-        baseUrl: '',
-        utm: {
-            source: 'salesforce',
-            medium: 'email',
-            campaign: '',
-        },
-    },
-    blocks: [],
-}
-
 const EditorPage = () => {
     const [tab, setTab] = useState('html')
     const [isHelpOpen, setIsHelpOpen] = useState(false)
 
-    const [currentProject, setCurrentProject] = useState(DEFAULT_PROJECT)
+    const [currentProject, setCurrentProject] = useState(makeDefaultProject)
     const [htmlSyncError, setHtmlSyncError] = useState(null)
 
     const [selectedBlockId, setSelectedBlockId] = useState(null)
@@ -355,16 +341,30 @@ const EditorPage = () => {
     };
 
     const importJson = (jsonFile) => {
-        try {
-            const reader = new FileReader();
-            reader.onload = (e) => {
-                const json = JSON.parse(e.target.result);
-                updateCurrentProject(json);
-            };
-            reader.readAsText(jsonFile);
-        } catch (error) {
-            console.error('Error importing JSON:', error);
-        }
+        const reader = new FileReader();
+
+        reader.onload = (e) => {
+            try {
+                const project = normalizeProject(JSON.parse(e.target.result));
+                updateCurrentProject(project);
+                setSelectedBlockId(null);
+                setSelectedImageId(null);
+                setHtmlSyncError(null);
+            } catch (error) {
+                console.error('Erro ao importar JSON:', error);
+                window.alert(
+                    error instanceof SyntaxError
+                        ? 'Não foi possível importar: o arquivo não é um JSON válido.'
+                        : `Não foi possível importar: ${error.message}`
+                );
+            }
+        };
+
+        reader.onerror = () => {
+            window.alert('Não foi possível ler o arquivo selecionado.');
+        };
+
+        reader.readAsText(jsonFile);
     };
 
     return (
