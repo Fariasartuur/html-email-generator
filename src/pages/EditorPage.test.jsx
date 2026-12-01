@@ -22,8 +22,12 @@ it("renderiza, abre modais e adiciona grupo", async () => {
   await click("Grupo de imagens");
   expect(div.textContent).toContain("Automático (soma das imagens");
   await click("⚙️");
-  await click("Presets de cliente");
-  expect(div.textContent).toContain("Nenhum preset salvo");
+  await click("Perfis de cliente");
+  expect(div.textContent).toContain("Nenhum perfil ainda");
+  await click("×");
   await click("Novo projeto");
-  expect(localStorage.length).toBeGreaterThanOrEqual(0);
+  expect(div.textContent).toContain("Perfil de cliente");
+  await click("Criar projeto");
+  expect(div.textContent).toContain("Sem perfil");
+  expect(div.textContent).toContain("Seu e-mail está vazio");
 });

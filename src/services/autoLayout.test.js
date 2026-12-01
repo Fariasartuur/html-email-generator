@@ -8,7 +8,7 @@ import {
   parseUrlList,
   proposeLayout,
 } from "./autoLayout";
-import { applyPreset, listPresets, loadAutosave, saveAutosave, savePreset } from "./storage";
+import { deleteProfile, listProfiles, loadAutosave, saveAutosave, saveProfile } from "./storage";
 import { generateHtml } from "./htmlGenerator";
 import { makeDefaultProject } from "./project";
 
@@ -132,20 +132,26 @@ describe("storage", () => {
     expect(loadAutosave()).toBeNull();
   });
 
-  it("preset não guarda campanha e aplicar mantém a campanha atual", () => {
-    const settings = { ...makeDefaultProject().settings, baseUrl: "https://comgas.com.br" };
-    settings.utm = { ...settings.utm, campaign: "antiga" };
-    savePreset("Comgás", settings);
-    savePreset("comgás", { ...settings, defaultWidth: 640 }); // sobrescreve pelo nome
+  it("migra presets antigos para perfis sem header/footer", () => {
+    localStorage.setItem(
+      "heg:client-presets",
+      JSON.stringify([{ id: "x", name: "Comgás", settings: { defaultWidth: 640, baseUrl: "https://comgas.com.br", utm: { source: "sfmc" } } }])
+    );
+    const profiles = listProfiles();
+    expect(profiles).toHaveLength(1);
+    expect(profiles[0]).toMatchObject({ id: "comgas", name: "Comgás", header: { type: "none" } });
+    expect(profiles[0].settings).toMatchObject({ defaultWidth: 640, baseUrl: "https://comgas.com.br" });
+    expect(localStorage.getItem("heg:client-presets")).toBeNull();
+    expect(listProfiles()).toHaveLength(1);
+  });
 
-    const presets = listPresets();
-    expect(presets).toHaveLength(1);
-    expect(presets[0].settings.utm.campaign).toBeUndefined();
-
-    const current = { ...makeDefaultProject().settings, utm: { source: "x", medium: "y", campaign: "black_friday" } };
-    const applied = applyPreset(current, presets[0]);
-    expect(applied).toMatchObject({ baseUrl: "https://comgas.com.br", defaultWidth: 640 });
-    expect(applied.utm).toMatchObject({ source: "salesforce", campaign: "black_friday" });
+  it("salva, substitui pelo id e exclui perfis", () => {
+    saveProfile({ name: "Pontes", settings: { defaultWidth: 600 } });
+    saveProfile({ name: "Pontes", settings: { defaultWidth: 700 } });
+    expect(listProfiles()).toHaveLength(1);
+    expect(listProfiles()[0].settings.defaultWidth).toBe(700);
+    deleteProfile("pontes");
+    expect(listProfiles()).toEqual([]);
   });
 });
 

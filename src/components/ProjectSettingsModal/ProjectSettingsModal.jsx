@@ -2,7 +2,7 @@ import styles from './ProjectSettingsModal.module.css'
 import { useState } from 'react'
 
 import { fillEmptyUtmContent } from '../../services/autoLayout'
-import { listPresets, savePreset, deletePreset, applyPreset } from '../../services/storage'
+import ProfilesTab from './ProfilesTab'
 
 
 const ConfigTab = ({ project, onChange }) => {
@@ -105,81 +105,15 @@ const ConfigTab = ({ project, onChange }) => {
     );
 }
 
-const PresetsTab = ({ project, onChange }) => {
-    const [presets, setPresets] = useState(listPresets)
-    const [name, setName] = useState('')
-
-    const handleSave = () => {
-        if (!name.trim()) return
-        setPresets(savePreset(name, project.settings))
-        setName('')
-    }
-
-    const handleApply = (preset) => {
-        onChange({ ...project, settings: applyPreset(project.settings, preset) })
-    }
-
-    const handleDelete = (preset) => {
-        if (window.confirm(`Excluir o preset "${preset.name}"?`)) {
-            setPresets(deletePreset(preset.id))
-        }
-    }
-
-    return (
-        <>
-            <p className={styles.hint}>
-                Presets guardam as configurações de um cliente (largura, base URL,
-                utm_source/medium e padrão de utm_content) neste navegador. O
-                utm_campaign não entra, porque muda a cada email.
-            </p>
-
-            {presets.length === 0 ? (
-                <p className={styles.hint}>Nenhum preset salvo ainda.</p>
-            ) : (
-                <ul className={styles.presetList}>
-                    {presets.map((preset) => (
-                        <li key={preset.id}>
-                            <div>
-                                <strong>{preset.name}</strong>
-                                <small>{preset.settings.baseUrl || 'sem base URL'}</small>
-                            </div>
-                            <button type="button" className={styles.secondaryButton} onClick={() => handleApply(preset)}>
-                                Aplicar
-                            </button>
-                            <button type="button" className={styles.dangerButton} onClick={() => handleDelete(preset)}>
-                                Excluir
-                            </button>
-                        </li>
-                    ))}
-                </ul>
-            )}
-
-            <div className={styles.sectionTitle}>Salvar configurações atuais</div>
-
-            <div className={styles.inlineForm}>
-                <input
-                    type="text"
-                    value={name}
-                    onChange={(e) => setName(e.target.value)}
-                    onKeyDown={(e) => e.key === 'Enter' && handleSave()}
-                    placeholder="Nome do cliente (ex.: Comgás)"
-                />
-                <button type="button" className={styles.doneButton} onClick={handleSave} disabled={!name.trim()}>
-                    Salvar
-                </button>
-            </div>
-        </>
-    )
-}
-const ProjectSettingsModal = ({ project, onChange, onClose }) => {
-    const [tab, setTab] = useState('settings')
+const ProjectSettingsModal = ({ project, onChange, onClose, initialTab = 'settings' }) => {
+    const [tab, setTab] = useState(initialTab)
 
     return (
         <div className={styles.overlay} onClick={onClose}>
             <div className={styles.modal} onClick={(e) => e.stopPropagation()}>
                 <div className={styles.header}>
                     <h2>Configurações do projeto</h2>
-                    <button className={styles.closeButton} onClick={onClose}>
+                    <button className={styles.closeButton} onClick={onClose} aria-label="Fechar">
                         ×
                     </button>
                 </div>
@@ -195,7 +129,7 @@ const ProjectSettingsModal = ({ project, onChange, onClose }) => {
                         className={tab === 'template' ? styles.activeTab : styles.tab}
                         onClick={() => setTab('template')}
                     >
-                        Presets de cliente
+                        Perfis de cliente
                     </button>
                 </div>
 
@@ -204,7 +138,7 @@ const ProjectSettingsModal = ({ project, onChange, onClose }) => {
                         <ConfigTab project={project} onChange={onChange} />
                     )}
                     {tab === 'template' && (
-                        <PresetsTab project={project} onChange={onChange} />
+                        <ProfilesTab project={project} onChange={onChange} />
                     )}
                 </div>
             </div>

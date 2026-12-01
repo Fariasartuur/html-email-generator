@@ -1,6 +1,6 @@
 import { useTheme } from '../../hooks/useTheme'
 
-const Header = ({styles, setIsHelpOpen, setIsSettingsOpen, onExportJson, onImportJson, onNewProject }) => {
+const Header = ({styles, setIsHelpOpen, setIsSettingsOpen, onExportJson, onImportJson, onNewProject, projectName, profileName, onOpenProfiles }) => {
     const { theme, toggleTheme } = useTheme()
 
     const handleImportClick = () => {
@@ -23,7 +23,19 @@ const Header = ({styles, setIsHelpOpen, setIsSettingsOpen, onExportJson, onImpor
         <header className={styles.header}>
             <h1 className={styles.title}>
                 HTML Email Generator
+                {projectName && (
+                    <span className={styles.projectName}> · {projectName}</span>
+                )}
             </h1>
+
+            <button
+                type="button"
+                className={styles.profileBadge}
+                onClick={onOpenProfiles}
+                title="Perfil de cliente do projeto"
+            >
+                {profileName ? `Perfil: ${profileName}` : 'Sem perfil'}
+            </button>
 
             <div className={styles.headerActions}>
                 <input

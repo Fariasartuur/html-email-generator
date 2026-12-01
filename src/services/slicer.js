@@ -9,7 +9,7 @@
  * - conversão das fatias em blocos do projeto (ainda sem URL)
  */
 
-import { buildUtmContent } from "./autoLayout";
+import { buildUtmContent } from "./autoLayout.js";
 
 /** Ordena, arredonda e remove duplicados/fora dos limites (0 < v < max). */
 export function normalizePositions(values, max) {

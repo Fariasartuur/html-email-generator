@@ -6,10 +6,11 @@
  * ou o conteúdo estiver corrompido, o app segue funcionando sem salvar.
  */
 
-import { normalizeProject } from "./project";
+import { normalizeProject } from "./project.js";
+import { normalizeProfile } from "./clientProfile.js";
 
 const AUTOSAVE_KEY = "heg:current-project";
-const PRESETS_KEY = "heg:client-presets";
+const PRESETS_KEY = "heg:client-presets"; // legado, migrado para perfis
 
 export function loadAutosave() {
   try {
@@ -38,60 +39,75 @@ export function clearAutosave() {
 }
 
 /**
- * Preset = configurações de um cliente (base URL, UTM, largura...), sem o
- * utm_campaign, que muda a cada email.
- * @returns {{ id: string, name: string, settings: object }[]}
+ * Perfis de cliente (ver clientProfile.js) ficam guardados neste navegador.
+ * Para backup ou para levar a outro computador, exporte o perfil em .zip.
+ *
+ * Migração: presets antigos ("heg:client-presets", só com configurações)
+ * viram perfis sem header/footer na primeira leitura.
  */
-export function listPresets() {
+const PROFILES_KEY = "heg:client-profiles";
+
+function readJson(key, fallback) {
   try {
-    const parsed = JSON.parse(localStorage.getItem(PRESETS_KEY) || "[]");
-    return Array.isArray(parsed) ? parsed.filter((p) => p && p.name && p.settings) : [];
+    const raw = localStorage.getItem(key);
+    return raw ? JSON.parse(raw) : fallback;
   } catch {
-    return [];
+    return fallback;
   }
 }
 
-function writePresets(presets) {
+function writeProfiles(profiles) {
+  const sorted = [...profiles].sort((a, b) => a.name.localeCompare(b.name));
   try {
-    localStorage.setItem(PRESETS_KEY, JSON.stringify(presets));
+    localStorage.setItem(PROFILES_KEY, JSON.stringify(sorted));
+  } catch {
+    // ignora (storage cheio ou bloqueado)
+  }
+  return sorted;
+}
+
+function migrateLegacyPresets() {
+  const legacy = readJson(PRESETS_KEY, null);
+  if (!Array.isArray(legacy) || legacy.length === 0) return [];
+  const migrated = legacy.flatMap((preset) => {
+    try {
+      return [normalizeProfile({ name: preset.name, settings: preset.settings })];
+    } catch {
+      return [];
+    }
+  });
+  try {
+    localStorage.removeItem(PRESETS_KEY);
   } catch {
     // ignora
   }
-  return presets;
+  return migrated;
 }
 
-export function presetFromSettings(name, settings) {
-  const { utm = {}, ...rest } = settings;
-  const { campaign: _campaign, ...utmWithoutCampaign } = utm;
-  return {
-    id: crypto.randomUUID(),
-    name: name.trim(),
-    settings: structuredClone({ ...rest, utm: utmWithoutCampaign }),
-  };
+/** @returns {object[]} perfis normalizados, em ordem alfabética */
+export function listProfiles() {
+  const stored = readJson(PROFILES_KEY, []);
+  const profiles = (Array.isArray(stored) ? stored : []).flatMap((raw) => {
+    try {
+      return [normalizeProfile(raw)];
+    } catch {
+      return [];
+    }
+  });
+
+  const migrated = migrateLegacyPresets();
+  if (migrated.length === 0) return profiles;
+
+  const ids = new Set(profiles.map((p) => p.id));
+  return writeProfiles([...profiles, ...migrated.filter((p) => !ids.has(p.id))]);
 }
 
-/** Salva (ou sobrescreve, se o nome já existir) um preset. */
-export function savePreset(name, settings) {
-  const preset = presetFromSettings(name, settings);
-  const others = listPresets().filter(
-    (p) => p.name.toLowerCase() !== preset.name.toLowerCase()
-  );
-  return writePresets([...others, preset].sort((a, b) => a.name.localeCompare(b.name)));
+/** Salva (ou substitui, pelo id) um perfil. */
+export function saveProfile(profile) {
+  const normalized = normalizeProfile(profile);
+  return writeProfiles([...listProfiles().filter((p) => p.id !== normalized.id), normalized]);
 }
 
-export function deletePreset(id) {
-  return writePresets(listPresets().filter((p) => p.id !== id));
-}
-
-/** Aplica um preset sobre as configurações atuais, mantendo o utm_campaign. */
-export function applyPreset(currentSettings, preset) {
-  return {
-    ...currentSettings,
-    ...structuredClone(preset.settings),
-    utm: {
-      ...currentSettings.utm,
-      ...structuredClone(preset.settings.utm || {}),
-      campaign: currentSettings.utm?.campaign || "",
-    },
-  };
+export function deleteProfile(id) {
+  return writeProfiles(listProfiles().filter((p) => p.id !== id));
 }

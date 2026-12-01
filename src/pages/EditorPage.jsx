@@ -14,6 +14,8 @@ import { generateHtml } from '../services/htmlGenerator'
 import { parseHtmlToBlocks } from '../services/htmlParser'
 import { makeDefaultProject, normalizeProject } from '../services/project'
 import { loadAutosave, saveAutosave, clearAutosave } from '../services/storage'
+import { profileSnapshot, settingsFromProfile } from '../services/clientProfile'
+import NewProjectModal from '../components/NewProjectModal/NewProjectModal'
 import BulkPasteModal from '../components/BulkPasteModal/BulkPasteModal'
 import SlicerModal from '../components/SlicerModal/SlicerModal'
 import { listEmptyImageSlots } from '../services/autoLayout'
@@ -70,21 +72,31 @@ const EditorPage = () => {
         return () => clearTimeout(timeout)
     }, [currentProject])
 
-    const handleNewProject = () => {
-        if (!window.confirm('Começar um projeto novo? O projeto atual será descartado (exporte o JSON antes se quiser guardar).')) {
-            return
-        }
+    const [isNewProjectOpen, setIsNewProjectOpen] = useState(false)
+    const [settingsTab, setSettingsTab] = useState('settings')
+
+    const openSettings = (tab = 'settings') => {
+        setSettingsTab(tab)
+        setIsSettingsOpen(true)
+    }
+
+    const handleNewProject = ({ name, profile }) => {
         const fresh = makeDefaultProject()
-        // mantém as configurações do cliente, só zera a campanha
-        fresh.settings = {
+        fresh.name = name
+        // sem perfil: mantém as configurações atuais, só zera a campanha
+        const baseSettings = {
             ...currentProject.settings,
             utm: { ...currentProject.settings.utm, campaign: '' },
         }
+        fresh.settings = profile ? settingsFromProfile(profile, baseSettings) : baseSettings
+        fresh.profile = profile ? profileSnapshot(profile) : null
+
         clearAutosave()
         setCurrentProject(fresh)
         setSelectedBlockId(null)
         setSelectedImageId(null)
         setHtmlSyncError(null)
+        setIsNewProjectOpen(false)
     }
 
     // Preenche URLs das imagens criadas pelo fatiador (pairs vêm do matchUrlsToSlots).
@@ -372,6 +384,8 @@ const EditorPage = () => {
         ) || null
 
     const html = generateHtml(currentProject)
+    // preview troca blocos do SFMC (ContentBlockByKey) por uma faixa indicativa
+    const previewHtml = generateHtml(currentProject, { preview: true })
 
     const exportJson = () => {
         const json = JSON.stringify(currentProject, null, 2);
@@ -426,10 +440,13 @@ const EditorPage = () => {
             <Header
                 styles={styles}
                 setIsHelpOpen={setIsHelpOpen}
-                setIsSettingsOpen={setIsSettingsOpen}
+                setIsSettingsOpen={() => openSettings('settings')}
                 onExportJson={exportJson}
                 onImportJson={importJson}
-                onNewProject={handleNewProject}
+                onNewProject={() => setIsNewProjectOpen(true)}
+                projectName={currentProject.name}
+                profileName={currentProject.profile?.name}
+                onOpenProfiles={() => openSettings('template')}
             />
 
             <div className={styles.columns} ref={columnsRef}>
@@ -538,7 +555,7 @@ const EditorPage = () => {
                         )}
 
                         {tab === 'preview' && (
-                            <Preview html={html} />
+                            <Preview html={previewHtml} />
                         )}
 
                         {tab === 'check' && (
@@ -556,6 +573,19 @@ const EditorPage = () => {
                         updateCurrentProject(() => updatedProject)
                     }
                     onClose={() => setIsSettingsOpen(false)}
+                    initialTab={settingsTab}
+                />
+            )}
+
+            {isNewProjectOpen && (
+                <NewProjectModal
+                    currentProfileId={currentProject.profile?.id}
+                    onCreate={handleNewProject}
+                    onClose={() => setIsNewProjectOpen(false)}
+                    onManageProfiles={() => {
+                        setIsNewProjectOpen(false)
+                        openSettings('template')
+                    }}
                 />
             )}
 
