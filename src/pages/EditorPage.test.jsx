@@ -16,7 +16,7 @@ it("renderiza, abre modais e adiciona grupo", async () => {
     expect(btn, text).toBeTruthy();
     await act(async () => btn.click());
   };
-  await click("Colar várias URLs");
+  await click("Colar URLs");
   expect(div.textContent).toContain("Colar URLs em lote");
   await click("×");
   await click("Grupo de imagens");

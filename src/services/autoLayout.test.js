@@ -4,6 +4,7 @@ import {
   fillEmptyUtmContent,
   filenameSlug,
   layoutToBlocks,
+  matchUrlsToSlots,
   parseUrlList,
   proposeLayout,
 } from "./autoLayout";
@@ -145,5 +146,40 @@ describe("storage", () => {
     const applied = applyPreset(current, presets[0]);
     expect(applied).toMatchObject({ baseUrl: "https://comgas.com.br", defaultWidth: 640 });
     expect(applied.utm).toMatchObject({ source: "salesforce", campaign: "black_friday" });
+  });
+});
+
+describe("matchUrlsToSlots", () => {
+  const slot = (sliceName, w = 600, h = 300) => ({
+    blockId: "b",
+    image: { id: sliceName, url: "", sliceName, originalWidth: w, originalHeight: h },
+  });
+
+  it("casa pelo nome quando todos batem, mesmo fora de ordem", () => {
+    const result = matchUrlsToSlots(
+      [slot("01"), slot("02_1", 300), slot("02_2", 300)],
+      [
+        { url: "https://x.com/02_2.png", width: 300, height: 300 },
+        { url: "https://x.com/01.png", width: 600, height: 300 },
+        { url: "https://x.com/02_1.png", width: 300, height: 300 },
+      ]
+    );
+    expect(result.by).toBe("filename");
+    expect(result.pairs.map((p) => p.item.url.split("/").pop())).toEqual(["01.png", "02_1.png", "02_2.png"]);
+    expect(result.pairs.every((p) => !p.warning)).toBe(true);
+  });
+
+  it("cai para a ordem quando o SFMC renomeou e avisa dimensão diferente", () => {
+    const result = matchUrlsToSlots(
+      [slot("01"), slot("02")],
+      [
+        { url: "https://x.com/a1b2.png", width: 600, height: 300 },
+        { url: "https://x.com/c3d4.png", width: 600, height: 301 },
+        { url: "https://x.com/sobra.png", width: 600, height: 300 },
+      ]
+    );
+    expect(result.by).toBe("order");
+    expect(result.pairs[1].warning).toMatch(/Esperado 600×300/);
+    expect(result.extra).toBe(1);
   });
 });

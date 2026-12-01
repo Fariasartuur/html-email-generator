@@ -39,6 +39,8 @@ function normalizeImage(raw) {
     originalWidth: Number(raw?.originalWidth) || 0,
     originalHeight: Number(raw?.originalHeight) || 0,
     alt: raw?.alt || "",
+    // nome da fatia gerada pelo fatiador (ex.: "02_1"), usado para casar URLs
+    ...(raw?.sliceName ? { sliceName: String(raw.sliceName) } : {}),
     link: {
       mode: LINK_MODES.has(link.mode) ? link.mode : "none",
       path: link.path || "",

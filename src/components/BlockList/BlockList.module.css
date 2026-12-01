@@ -223,3 +223,12 @@
     background: #f0f0f0;
     border-color: #999;
 }
+
+.automationButtons {
+    display: flex;
+    gap: 8px;
+}
+
+.automationButtons .bulkPasteButton {
+    flex: 1;
+}
