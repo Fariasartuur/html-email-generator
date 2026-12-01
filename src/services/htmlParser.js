@@ -8,17 +8,56 @@
  *
  * Filosofia: edição INCREMENTAL, não importação. Cada <img> encontrada no
  * HTML é casada com a imagem correspondente nos blocks atuais pela ORDEM em
- * que aparece (mesma ordem de bloco/imagem que o htmlGenerator usou para
- * gerar aquele HTML). Se a contagem de <img> não bater com a quantidade de
- * imagens nos blocks atuais, a estrutura foi alterada demais (uma <td>
- * apagada, uma tabela nova adicionada) — nesse caso o parser desiste e
- * devolve um erro, em vez de arriscar um mapeamento errado.
+ * que aparece (mesma ordem que o htmlGenerator usou para gerar aquele HTML:
+ * primeiro os blocos AMP, depois os demais na ordem da lista). Imagens que
+ * estejam dentro do conteúdo livre de blocos AMP/raw-html ocupam posições na
+ * contagem, mas não são sincronizadas. Se a contagem de <img> não bater, a
+ * estrutura foi alterada demais e o parser desiste com um erro, em vez de
+ * arriscar um mapeamento errado.
  *
  * O que É sincronizado a partir do HTML editado: src, alt, href (interpretado
  * de volta para link.mode/href quando possível) da <img>/<a> de cada posição.
  * O que NÃO é sincronizado: nada estrutural (não cria/remove blocos ou
- * imagens, não lê width — isso continua vindo do cálculo em rounding.js).
+ * imagens, não lê width — isso continua vindo do cálculo em rounding.js) e
+ * nada do conteúdo de blocos AMP/raw-html.
  */
+
+import { buildLink } from "./utmBuilder";
+
+const FREE_CONTENT_TYPES = new Set(["amp", "raw-html"]);
+
+function countImagesInHtml(html) {
+  if (!html) return 0;
+  const doc = new DOMParser().parseFromString(html, "text/html");
+  return doc.querySelectorAll("img").length;
+}
+
+/**
+ * Lista plana das posições de <img> que o htmlGenerator produz, na ordem.
+ * Posições vindas de blocos de conteúdo livre são `null` (não sincronizáveis).
+ */
+function buildImageSlots(blocks) {
+  const ordered = [
+    ...blocks.filter((block) => block.type === "amp"),
+    ...blocks.filter((block) => block.type !== "amp"),
+  ];
+
+  const slots = [];
+  ordered.forEach((block) => {
+    if (FREE_CONTENT_TYPES.has(block.type)) {
+      const count = countImagesInHtml(block.content);
+      for (let i = 0; i < count; i++) slots.push(null);
+      return;
+    }
+
+    // Bloco single gera só a primeira imagem.
+    const images = block.images ?? [];
+    const rendered = block.type === "single" ? images.slice(0, 1) : images;
+    rendered.forEach((image) => slots.push(image));
+  });
+
+  return slots;
+}
 
 /**
  * @param {string} html - o HTML editado manualmente pelo usuário
@@ -29,81 +68,72 @@
 export function parseHtmlToBlocks(html, project) {
   let doc;
   try {
-    const parser = new DOMParser();
-    doc = parser.parseFromString(html, "text/html");
+    doc = new DOMParser().parseFromString(html, "text/html");
   } catch {
     return { ok: false, error: "HTML inválido — não foi possível interpretar." };
   }
 
   const imgElements = Array.from(doc.querySelectorAll("img"));
+  const slots = buildImageSlots(project.blocks);
 
-  // Lista plana de todas as imagens dos blocks atuais, na mesma ordem em que
-  // o htmlGenerator as percorre (bloco por bloco, imagem por imagem).
-  const flatImages = [];
-  project.blocks.forEach((block) => {
-    block.images.forEach((image) => {
-      flatImages.push({ blockId: block.id, image });
-    });
-  });
-
-  if (imgElements.length !== flatImages.length) {
+  if (imgElements.length !== slots.length) {
     return {
       ok: false,
-      error: `Estrutura alterada: o HTML tem ${imgElements.length} imagem(ns), mas o projeto tem ${flatImages.length}. Edite só os valores existentes (src, alt, link), sem adicionar ou remover elementos.`,
+      error: `Estrutura alterada: o HTML tem ${imgElements.length} imagem(ns), mas o projeto gera ${slots.length}. Edite só os valores existentes (src, alt, link), sem adicionar ou remover elementos.`,
     };
   }
 
-  // Casa cada <img> com a imagem correspondente pela posição, e monta um mapa
-  // imageId -> valores atualizados, sem mexer na ordem/estrutura dos blocks.
   const updatesByImageId = new Map();
 
   imgElements.forEach((imgEl, index) => {
-    const { image } = flatImages[index];
-
-    const src = imgEl.getAttribute("src") || "";
-    const alt = imgEl.getAttribute("alt") || "";
+    const image = slots[index];
+    if (!image) return;
 
     const anchorEl = imgEl.closest("a");
     const href = anchorEl ? anchorEl.getAttribute("href") || "" : null;
 
     updatesByImageId.set(image.id, {
       ...image,
-      url: src,
-      alt,
-      link: inferLinkFromHref(href, image.link),
+      url: imgEl.getAttribute("src") || "",
+      alt: imgEl.getAttribute("alt") || "",
+      link: inferLinkFromHref(href, image.link, project.settings),
     });
   });
 
-  const updatedBlocks = project.blocks.map((block) => ({
-    ...block,
-    images: block.images.map((image) => updatesByImageId.get(image.id) || image),
-  }));
+  const updatedBlocks = project.blocks.map((block) =>
+    block.images
+      ? {
+          ...block,
+          images: block.images.map((image) => updatesByImageId.get(image.id) || image),
+        }
+      : block
+  );
 
   return { ok: true, blocks: updatedBlocks };
 }
 
 /**
- * Tenta inferir o novo link.mode/href a partir do href encontrado no HTML
- * editado, preservando path/utmContent existentes quando possível.
+ * Infere o novo link a partir do href encontrado no HTML editado.
  *
- * - href null (sem <a> ao redor da <img>) -> mode "none"
- * - href "#" -> mode "none"
+ * - href igual ao que o link atual já gera -> mantém o link como está
+ *   (evita degradar "utm-global" para "custom" sem o usuário ter mexido)
+ * - href null (sem <a>) ou "#" -> mode "none"
  * - qualquer outro valor -> mode "custom", href = esse valor
- *
- * Isso é uma simplificação deliberada: se o usuário editar manualmente o href
- * de um link que era "utm-global", ele vira "custom" — não há como o parser
- * saber se aquele href ainda corresponde ao baseUrl+path+utm ou foi trocado
- * por outra coisa, então o modo mais seguro é assumir "custom" (URL explícita)
- * em vez de tentar decompor de volta em path/utmContent.
  */
-function inferLinkFromHref(href, previousLink) {
-  if (href === null || href === "#") {
-    return { mode: "none", path: "", href: "", utmContent: "" };
+export function inferLinkFromHref(href, previousLink, projectSettings) {
+  if (previousLink && href !== null && href === buildLink(previousLink, projectSettings ?? {})) {
+    return previousLink;
   }
 
-  // Se o href não mudou em relação ao que já estava calculado antes (mesmo
-  // modo utm-global), mantém o link como estava — evita degradar para
-  // "custom" só porque o href final é idêntico ao gerado.
+  if (href === null || href === "#") {
+    return {
+      mode: "none",
+      path: previousLink?.path || "",
+      href: "",
+      utmContent: previousLink?.utmContent || "",
+    };
+  }
+
   return {
     mode: "custom",
     path: previousLink?.path || "",
