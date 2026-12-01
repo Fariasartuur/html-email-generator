@@ -50,6 +50,7 @@ const BlockList = ({
     onRemoveImage,
     onAddBlock,
     onOpenBulkPaste,
+    onOpenSlicer,
 }) => {
     const handleDragEnd = (event) => {
         const { active, over } = event
@@ -174,12 +175,22 @@ const BlockList = ({
 
                 </div>
 
-                <button
-                    className={styles.bulkPasteButton}
-                    onClick={onOpenBulkPaste}
-                >
-                    📋 Colar várias URLs de uma vez
-                </button>
+                <div className={styles.automationButtons}>
+                    <button
+                        className={styles.bulkPasteButton}
+                        onClick={onOpenSlicer}
+                        title="Cortar uma arte inteira em fatias PNG"
+                    >
+                        ✂️ Fatiar arte
+                    </button>
+
+                    <button
+                        className={styles.bulkPasteButton}
+                        onClick={onOpenBulkPaste}
+                    >
+                        📋 Colar URLs
+                    </button>
+                </div>
 
             </div>
 

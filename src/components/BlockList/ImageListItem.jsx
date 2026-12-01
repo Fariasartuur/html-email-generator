@@ -60,7 +60,9 @@ const ImageListItem = ({
             </span>
 
             <span className={styles.imageName}>
-                {image.alt || 'Imagem sem nome'}
+                {image.alt ||
+                    (image.sliceName && `Fatia ${image.sliceName}${image.url ? '' : ' (sem URL)'}`) ||
+                    'Imagem sem nome'}
             </span>
 
             <button

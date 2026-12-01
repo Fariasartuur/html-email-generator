@@ -1,7 +1,7 @@
 import { useState } from 'react'
 
 import { getImageDimensions } from '../../services/imageUtils'
-import { parseUrlList, proposeLayout, layoutToBlocks } from '../../services/autoLayout'
+import { parseUrlList, proposeLayout, layoutToBlocks, matchUrlsToSlots } from '../../services/autoLayout'
 
 import styles from './BulkPasteModal.module.css'
 
@@ -11,10 +11,13 @@ import styles from './BulkPasteModal.module.css'
  * Cola várias URLs de uma vez, lê as dimensões de todas e propõe a
  * estrutura de blocos (single/group). O usuário confere e adiciona.
  */
-const BulkPasteModal = ({ settings, existingImageBlocks, onAddBlocks, onClose }) => {
+const BulkPasteModal = ({ settings, existingImageBlocks, emptySlots = [], onAddBlocks, onFillImages, onClose }) => {
     const [text, setText] = useState('')
     const [isLoading, setIsLoading] = useState(false)
     const [proposal, setProposal] = useState(null)
+    const [matching, setMatching] = useState(null)
+    // Se há imagens sem URL (vindas do fatiador), o padrão é preenchê-las.
+    const [fillMode, setFillMode] = useState(emptySlots.length > 0)
     const [linkMode, setLinkMode] = useState(settings.baseUrl ? 'utm-global' : 'none')
     const [utmContentPattern, setUtmContentPattern] = useState(
         settings.utmContentPattern || 'filename'
@@ -39,8 +42,17 @@ const BulkPasteModal = ({ settings, existingImageBlocks, onAddBlocks, onClose })
                 : { ...item, width: 0, height: 0, error: result.reason?.message || 'Erro ao carregar.' }
         })
 
-        setProposal(proposeLayout(items))
+        if (fillMode) {
+            setMatching(matchUrlsToSlots(emptySlots, items))
+        } else {
+            setProposal(proposeLayout(items))
+        }
         setIsLoading(false)
+    }
+
+    const handleConfirmFill = () => {
+        onFillImages(matching.pairs.filter((pair) => pair.item && !pair.item.error))
+        onClose()
     }
 
     const handleConfirm = () => {
@@ -65,8 +77,36 @@ const BulkPasteModal = ({ settings, existingImageBlocks, onAddBlocks, onClose })
                 </div>
 
                 <div className={styles.body}>
-                    {!proposal && (
+                    {!proposal && !matching && (
                         <>
+                            {emptySlots.length > 0 && (
+                                <div className={styles.modeSwitch}>
+                                    <label>
+                                        <input
+                                            type="radio"
+                                            checked={fillMode}
+                                            onChange={() => setFillMode(true)}
+                                        />
+                                        Preencher as {emptySlots.length} imagem(ns) sem URL (do fatiador)
+                                    </label>
+                                    <label>
+                                        <input
+                                            type="radio"
+                                            checked={!fillMode}
+                                            onChange={() => setFillMode(false)}
+                                        />
+                                        Criar blocos novos
+                                    </label>
+                                </div>
+                            )}
+
+                            {fillMode ? (
+                                <p className={styles.hint}>
+                                    Cole as URLs depois do upload no SFMC. Se os nomes dos
+                                    arquivos forem mantidos (01.png, 02_1.png…), elas são casadas
+                                    pelo nome; senão, pela ordem em que forem coladas.
+                                </p>
+                            ) : (
                             <p className={styles.hint}>
                                 Uma URL por linha, na ordem do email. A ferramenta lê as
                                 dimensões e monta os blocos: imagem na largura da arte vira
@@ -74,6 +114,7 @@ const BulkPasteModal = ({ settings, existingImageBlocks, onAddBlocks, onClose })
                                 grupo. Para forçar um grupo, coloque as URLs na mesma linha
                                 separadas por espaço.
                             </p>
+                            )}
 
                             <textarea
                                 className={styles.textarea}
@@ -83,6 +124,34 @@ const BulkPasteModal = ({ settings, existingImageBlocks, onAddBlocks, onClose })
                                 rows={10}
                                 autoFocus
                             />
+                        </>
+                    )}
+
+                    {matching && (
+                        <>
+                            <p className={styles.hint}>
+                                Casamento {matching.by === 'filename' ? 'pelo nome do arquivo' : 'pela ordem colada'}.
+                                {matching.extra > 0 && ` ${matching.extra} URL(s) sobrando foram ignoradas.`}
+                            </p>
+
+                            <ol className={styles.proposal}>
+                                {matching.pairs.map((pair) => (
+                                    <li key={pair.slot.image.id} className={pair.warning ? styles.warn : ''}>
+                                        <div className={styles.proposalHead}>
+                                            <strong>Fatia {pair.slot.image.sliceName || '?'}</strong>
+                                            <span className={styles.url}>{pair.item?.url || '—'}</span>
+                                        </div>
+                                        {pair.item && !pair.item.error && (
+                                            <div className={styles.thumbs}>
+                                                <img src={pair.item.url} alt="" />
+                                            </div>
+                                        )}
+                                        {pair.warning && (
+                                            <small className={styles.warningText}>⚠ {pair.warning}</small>
+                                        )}
+                                    </li>
+                                ))}
+                            </ol>
                         </>
                     )}
 
@@ -148,7 +217,20 @@ const BulkPasteModal = ({ settings, existingImageBlocks, onAddBlocks, onClose })
                 </div>
 
                 <div className={styles.footer}>
-                    {!proposal ? (
+                    {matching ? (
+                        <>
+                            <button className={styles.secondaryButton} onClick={() => setMatching(null)}>
+                                Voltar
+                            </button>
+                            <button
+                                className={styles.primaryButton}
+                                onClick={handleConfirmFill}
+                                disabled={!matching.pairs.some((pair) => pair.item && !pair.item.error)}
+                            >
+                                Preencher {matching.pairs.filter((pair) => pair.item && !pair.item.error).length} imagem(ns)
+                            </button>
+                        </>
+                    ) : !proposal ? (
                         <button
                             className={styles.primaryButton}
                             onClick={handleAnalyze}

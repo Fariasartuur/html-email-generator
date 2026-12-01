@@ -15,6 +15,8 @@ import { parseHtmlToBlocks } from '../services/htmlParser'
 import { makeDefaultProject, normalizeProject } from '../services/project'
 import { loadAutosave, saveAutosave, clearAutosave } from '../services/storage'
 import BulkPasteModal from '../components/BulkPasteModal/BulkPasteModal'
+import SlicerModal from '../components/SlicerModal/SlicerModal'
+import { listEmptyImageSlots } from '../services/autoLayout'
 
 import styles from './EditorPage.module.css'
 
@@ -60,6 +62,7 @@ const EditorPage = () => {
     const [isSettingsOpen, setIsSettingsOpen] = useState(false)
 
     const [isBulkPasteOpen, setIsBulkPasteOpen] = useState(false)
+    const [isSlicerOpen, setIsSlicerOpen] = useState(false)
 
     // Autosave no navegador: o projeto aberto sobrevive a fechar/recarregar a aba.
     useEffect(() => {
@@ -82,6 +85,32 @@ const EditorPage = () => {
         setSelectedBlockId(null)
         setSelectedImageId(null)
         setHtmlSyncError(null)
+    }
+
+    // Preenche URLs das imagens criadas pelo fatiador (pairs vêm do matchUrlsToSlots).
+    const handleFillImages = (pairs) => {
+        const byImageId = new Map(pairs.map((pair) => [pair.slot.image.id, pair.item]))
+        updateCurrentProject((prev) => ({
+            ...prev,
+            blocks: prev.blocks.map((block) =>
+                block.images
+                    ? {
+                        ...block,
+                        images: block.images.map((image) => {
+                            const item = byImageId.get(image.id)
+                            return item
+                                ? {
+                                    ...image,
+                                    url: item.url,
+                                    originalWidth: item.width || image.originalWidth,
+                                    originalHeight: item.height || image.originalHeight,
+                                }
+                                : image
+                        }),
+                    }
+                    : block
+            ),
+        }))
     }
 
     const handleAddBlocks = (newBlocks) => {
@@ -420,6 +449,7 @@ const EditorPage = () => {
                         onRemoveImage={handleRemoveImage}
                         onAddBlock={handleAddBlock}
                         onOpenBulkPaste={() => setIsBulkPasteOpen(true)}
+                        onOpenSlicer={() => setIsSlicerOpen(true)}
                     />
                 </div>
 
@@ -535,8 +565,21 @@ const EditorPage = () => {
                     existingImageBlocks={
                         currentProject.blocks.filter((block) => block.images).length
                     }
+                    emptySlots={listEmptyImageSlots(currentProject.blocks)}
                     onAddBlocks={handleAddBlocks}
+                    onFillImages={handleFillImages}
                     onClose={() => setIsBulkPasteOpen(false)}
+                />
+            )}
+
+            {isSlicerOpen && (
+                <SlicerModal
+                    settings={currentProject.settings}
+                    existingImageBlocks={
+                        currentProject.blocks.filter((block) => block.images).length
+                    }
+                    onCreateBlocks={handleAddBlocks}
+                    onClose={() => setIsSlicerOpen(false)}
                 />
             )}
 

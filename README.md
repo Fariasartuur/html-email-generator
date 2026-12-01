@@ -4,8 +4,8 @@ Ferramenta para automatizar a montagem de blocos HTML de email marketing (tabela
 
 ## Como funciona
 
-1. Corte as imagens no Photopea (ou ferramenta equivalente) e suba no Salesforce, como já é feito hoje
-2. Clique em **Colar várias URLs de uma vez** e cole as URLs das imagens hospedadas no Salesforce, uma por linha, na ordem do email
+1. Fatie a arte: use o **Fatiar arte** do próprio app (veja abaixo) ou o Photopea, ou use as imagens que o cliente já mandou fatiadas. Suba as imagens no Salesforce
+2. Clique em **Colar URLs** e cole as URLs das imagens hospedadas no Salesforce, uma por linha, na ordem do email
 3. A ferramenta lê as dimensões de todas e propõe os blocos: **single** (imagem na largura da arte) ou **group** (imagens estreitas seguidas, de mesma altura, lado a lado). Você confere e adiciona — ou monta bloco a bloco manualmente
 4. A ferramenta calcula a largura final de cada imagem, aplicando o fator de escala entre a arte original e a largura final do email (a largura da arte é detectada sozinha pela soma das imagens do grupo)
 5. Reordene blocos e imagens por drag-and-drop
@@ -14,6 +14,7 @@ Ferramenta para automatizar a montagem de blocos HTML de email marketing (tabela
 
 ## Funcionalidades
 
+- **Fatiador de arte** opcional (cortes manuais ou sugeridos, exporta PNGs em ZIP e cria os blocos)
 - **Colar URLs em lote** com montagem automática dos blocos (várias URLs na mesma linha forçam um grupo)
 - **Blocos de imagem** (single/group) com cálculo automático de largura proporcional e da largura da arte (`sourceWidth` automático, com opção manual)
 - **utm_content automático** pelo nome do arquivo ou pela posição (`bloco1`, `bloco2_1`…), sem sobrescrever o que foi digitado
@@ -26,6 +27,17 @@ Ferramenta para automatizar a montagem de blocos HTML de email marketing (tabela
 - **Edição direta do HTML** com sincronização de volta para os blocos (src, alt e href)
 - **Check de compatibilidade** por cliente de email (Outlook, Gmail, Yahoo) via `@emailens/engine`, além de verificação de link de descadastro e tag de open tracking do SFMC
 - **Projetos em JSON**: exportar e importar o projeto inteiro (para guardar ou compartilhar)
+
+## Fatiador de arte (opcional)
+
+Para quando a arte chega inteira: **Fatiar arte** abre a imagem (PNG ou JPG, na resolução original) e permite:
+
+- **Cortes horizontais** (faixas) e **verticais** (colunas dentro de uma faixa) com um clique; arrastar move o corte, o × remove
+- **Sugestão automática**: detecta faixas de cor uniforme (espaços entre seções/cards) e corta no meio delas, com espaço mínimo configurável
+- **Baixar ZIP** com as fatias em PNG, nomeadas na ordem do email (`prefixo_01.png`, `prefixo_02_1.png`…), mostrando o peso de cada uma
+- **Criar os blocos no projeto** já com as dimensões certas, ainda sem URL
+
+Depois do upload no SFMC, o **Colar URLs** preenche essas imagens: pelo nome do arquivo quando ele foi mantido, ou pela ordem colada quando o SFMC renomeou. Dimensões diferentes das esperadas geram aviso.
 
 ## Como as larguras são calculadas
 
@@ -40,6 +52,7 @@ A CDN de imagens do Salesforce não libera `Access-Control-Allow-Origin`, então
 - **React + Vite** (100% front-end, sem backend)
 - **@dnd-kit** para drag-and-drop
 - **CodeMirror** para o editor de HTML/AMPscript
+- **JSZip** para exportar as fatias
 - **Vitest + jsdom** para testes
 
 ## Desenvolvimento

@@ -217,3 +217,56 @@ export function fillEmptyUtmContent(blocks, pattern) {
     };
   });
 }
+
+/**
+ * Lista, na ordem do email, as imagens que ainda não têm URL (ex.: blocos
+ * criados pelo fatiador, esperando o upload no SFMC).
+ */
+export function listEmptyImageSlots(blocks) {
+  return blocks.flatMap((block) =>
+    (block.images ?? [])
+      .filter((image) => !image.url)
+      .map((image) => ({ blockId: block.id, image }))
+  );
+}
+
+/**
+ * Casa URLs coladas com imagens sem URL.
+ * Se TODOS os nomes de arquivo batem com o nome da fatia (01, 02_1...), casa
+ * pelo nome; senão, casa pela ordem (o SFMC às vezes renomeia o arquivo).
+ *
+ * @param {{ blockId: string, image: object }[]} slots
+ * @param {{ url: string, width: number, height: number, error?: string }[]} items
+ * @returns {{ by: "filename"|"order", pairs: { slot: object, item: object|null, warning?: string }[], extra: number }}
+ */
+export function matchUrlsToSlots(slots, items) {
+  const bySlug = new Map(items.map((item) => [filenameSlug(item.url), item]));
+  const canMatchByName =
+    slots.length > 0 &&
+    items.length === slots.length &&
+    slots.every((slot) => slot.image.sliceName && bySlug.has(slot.image.sliceName.toLowerCase()));
+
+  const pairs = slots.map((slot, index) => {
+    const item = canMatchByName ? bySlug.get(slot.image.sliceName.toLowerCase()) : items[index] ?? null;
+
+    let warning;
+    if (!item) {
+      warning = "Sem URL correspondente.";
+    } else if (item.error) {
+      warning = item.error;
+    } else if (
+      slot.image.originalWidth &&
+      (item.width !== slot.image.originalWidth || item.height !== slot.image.originalHeight)
+    ) {
+      warning = `Esperado ${slot.image.originalWidth}×${slot.image.originalHeight}, veio ${item.width}×${item.height}.`;
+    }
+
+    return { slot, item, warning };
+  });
+
+  return {
+    by: canMatchByName ? "filename" : "order",
+    pairs,
+    extra: Math.max(0, items.length - slots.length),
+  };
+}
