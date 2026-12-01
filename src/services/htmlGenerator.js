@@ -1,9 +1,10 @@
 import {
     calculateBlockWidths,
     calculateSingleWidth
-} from "../utils/rounding";
+} from "../utils/rounding.js";
 
-import { buildLink } from "./utmBuilder";
+import { buildLink } from "./utmBuilder.js";
+import { renderSection, renderSectionPreview } from "./clientProfile.js";
 
 
 const IMG_STYLE = (width) =>
@@ -180,8 +181,18 @@ function renderBlock(block, projectSettings) {
 
 /**
  * Gera o HTML final do projeto.
+ *
+ * Estrutura: blocos AMP no topo, depois a tabela principal com
+ * header do perfil + blocos + footer do perfil + tag de open tracking.
+ *
+ * @param {object} project
+ * @param {{ preview?: boolean }} [options]
+ *   preview: troca blocos do SFMC (ContentBlockByKey) por uma faixa indicativa,
+ *   já que eles só existem dentro do SFMC. Nunca use no HTML que vai para o SFMC.
  */
-export function generateHtml(project) {
+export function generateHtml(project, options = {}) {
+    const { preview = false } = options;
+    const width = project.settings.defaultWidth;
 
     const ampBlocks = project.blocks
         .filter((block) => block.type === "amp")
@@ -189,22 +200,24 @@ export function generateHtml(project) {
         .filter(Boolean)
         .join("\n\n");
 
+    const section = (key, label) => {
+        const data = project.profile?.[key];
+        return preview ? renderSectionPreview(data, label, width) : renderSection(data);
+    };
 
-    const bodyBlocks = project.blocks
-        .filter((block) => block.type !== "amp")
-        .map((block) =>
-            renderBlock(
-                block,
-                project.settings
-            )
-        )
+    const bodyBlocks = [
+        section("header", `Header ${project.profile?.name || ""}`.trim()),
+        ...project.blocks
+            .filter((block) => block.type !== "amp")
+            .map((block) => renderBlock(block, project.settings)),
+        section("footer", `Footer ${project.profile?.name || ""}`.trim()),
+    ]
         .filter(Boolean)
         .map((html) => indent(html, 8))
         .join("\n\n");
 
-
     const bodyHtml = [
-        `<table cellpadding="0" cellspacing="0" width="${project.settings.defaultWidth}" align="center">`,
+        `<table cellpadding="0" cellspacing="0" width="${width}" align="center">`,
         `    <tr>`,
         `        <td>`,
         bodyBlocks,
@@ -214,11 +227,9 @@ export function generateHtml(project) {
         `</table>`
     ].join("\n");
 
-
     if (!ampBlocks) {
         return bodyHtml;
     }
-
 
     return [
         ampBlocks,
@@ -226,4 +237,3 @@ export function generateHtml(project) {
         bodyHtml
     ].join("\n");
 }
-

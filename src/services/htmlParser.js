@@ -19,10 +19,10 @@
  * de volta para link.mode/href quando possível) da <img>/<a> de cada posição.
  * O que NÃO é sincronizado: nada estrutural (não cria/remove blocos ou
  * imagens, não lê width — isso continua vindo do cálculo em rounding.js) e
- * nada do conteúdo de blocos AMP/raw-html.
+ * nada do conteúdo de blocos AMP/raw-html nem do header/footer do perfil.
  */
 
-import { buildLink } from "./utmBuilder";
+import { buildLink } from "./utmBuilder.js";
 
 const FREE_CONTENT_TYPES = new Set(["amp", "raw-html"]);
 
@@ -36,10 +36,16 @@ function countImagesInHtml(html) {
  * Lista plana das posições de <img> que o htmlGenerator produz, na ordem.
  * Posições vindas de blocos de conteúdo livre são `null` (não sincronizáveis).
  */
-function buildImageSlots(blocks) {
+function buildImageSlots(blocks, profile) {
+  // Mesma ordem do htmlGenerator: AMP, header do perfil, blocos, footer do perfil.
+  const asFreeBlock = (section) =>
+    section?.type === "html" ? [{ type: "raw-html", content: section.html }] : [];
+
   const ordered = [
     ...blocks.filter((block) => block.type === "amp"),
+    ...asFreeBlock(profile?.header),
     ...blocks.filter((block) => block.type !== "amp"),
+    ...asFreeBlock(profile?.footer),
   ];
 
   const slots = [];
@@ -74,7 +80,7 @@ export function parseHtmlToBlocks(html, project) {
   }
 
   const imgElements = Array.from(doc.querySelectorAll("img"));
-  const slots = buildImageSlots(project.blocks);
+  const slots = buildImageSlots(project.blocks, project.profile);
 
   if (imgElements.length !== slots.length) {
     return {
