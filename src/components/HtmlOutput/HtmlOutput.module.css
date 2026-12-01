@@ -23,7 +23,7 @@
     font-size: 12px;
     font-weight: 600;
 
-    color: #555;
+    color: var(--fg-muted);
 
     text-transform: uppercase;
     letter-spacing: 0.5px;
@@ -33,9 +33,9 @@
     padding: 6px 14px;
 
     border-radius: 6px;
-    border: 1px solid #ccc;
+    border: 1px solid var(--border-strong);
 
-    background: white;
+    background: var(--bg-surface);
 
     cursor: pointer;
 
@@ -51,10 +51,10 @@
 
     overflow: hidden;
 
-    border: 1px solid #eee;
+    border: 1px solid var(--border);
     border-radius: 8px;
 
-    background: #fafafa;
+    background: var(--bg-subtle);
 
     box-sizing: border-box;
 }
@@ -105,14 +105,14 @@
 
     padding: 8px 10px;
 
-    background: #fff3e0;
+    background: var(--warning-bg);
 
-    border: 1px solid #ffcc80;
+    border: 1px solid var(--warning-border);
     border-radius: 6px;
 
     font-size: 12px;
 
-    color: #7a4a00;
+    color: var(--warning-fg);
 
     flex-shrink: 0;
 }

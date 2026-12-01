@@ -6,7 +6,7 @@
     align-items: center;
     justify-content: center;
     padding: 20px;
-    background: rgba(0, 0, 0, 0.45);
+    background: var(--overlay);
 }
 
 .modal {
@@ -17,7 +17,7 @@
     flex-direction: column;
     overflow: hidden;
     border-radius: 12px;
-    background: #fff;
+    background: var(--bg-surface);
     box-shadow: 0 12px 40px rgba(0, 0, 0, 0.2);
 }
 
@@ -26,18 +26,18 @@
     align-items: flex-start;
     justify-content: space-between;
     padding: 22px 24px 18px;
-    border-bottom: 1px solid #eee;
+    border-bottom: 1px solid var(--border);
 }
 
 .header h2 {
     margin: 0 0 5px;
-    color: #222;
+    color: var(--fg);
     font-size: 18px;
 }
 
 .header p {
     margin: 0;
-    color: #888;
+    color: var(--fg-subtle);
     font-size: 12px;
 }
 
@@ -51,15 +51,15 @@
     border: 0;
     border-radius: 6px;
     background: transparent;
-    color: #888;
+    color: var(--fg-subtle);
     font-size: 22px;
     line-height: 1;
     cursor: pointer;
 }
 
 .closeButton:hover {
-    background: #f2f2f2;
-    color: #333;
+    background: var(--bg-muted);
+    color: var(--fg);
 }
 
 .content {
@@ -84,8 +84,8 @@
     height: 30px;
     flex-shrink: 0;
     border-radius: 7px;
-    background: #f3f3f3;
-    color: #888;
+    background: var(--bg-muted);
+    color: var(--fg-subtle);
     font-size: 10px;
     font-weight: 700;
 }
@@ -93,13 +93,13 @@
 .step strong {
     display: block;
     margin-bottom: 3px;
-    color: #333;
+    color: var(--fg);
     font-size: 13px;
 }
 
 .step p {
     margin: 0;
-    color: #777;
+    color: var(--fg-subtle);
     font-size: 12px;
     line-height: 1.5;
 }
@@ -110,9 +110,9 @@
     gap: 10px;
     margin-top: 4px;
     padding: 12px;
-    border: 1px solid #f0dfb0;
+    border: 1px solid var(--warning-border);
     border-radius: 8px;
-    background: #fffaf0;
+    background: var(--warning-bg);
 }
 
 .warning span {
@@ -121,7 +121,7 @@
 
 .warning p {
     margin: 0;
-    color: #7a6740;
+    color: var(--warning-fg);
     font-size: 11px;
     line-height: 1.5;
 }
@@ -130,20 +130,20 @@
     display: flex;
     justify-content: flex-end;
     padding: 14px 24px;
-    border-top: 1px solid #eee;
+    border-top: 1px solid var(--border);
 }
 
 .closeButtonFooter {
     padding: 8px 16px;
     border: 0;
     border-radius: 6px;
-    background: #333;
-    color: #fff;
+    background: var(--bg-inverse);
+    color: var(--fg-on-inverse);
     font-size: 12px;
     font-weight: 600;
     cursor: pointer;
 }
 
 .closeButtonFooter:hover {
-    background: #222;
+    background: var(--bg-inverse);
 }

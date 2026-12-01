@@ -23,7 +23,7 @@
     font-size: 14px;
     font-weight: 600;
 
-    color: #333;
+    color: var(--fg);
 }
 
 .description {
@@ -32,7 +32,7 @@
     font-size: 12px;
     line-height: 1.4;
 
-    color: #888;
+    color: var(--fg-subtle);
 }
 
 .editorWrapper {
@@ -42,10 +42,10 @@
 
     overflow: hidden;
 
-    border: 1px solid #ddd;
+    border: 1px solid var(--border-strong);
     border-radius: 8px;
 
-    background: #fafafa;
+    background: var(--bg-subtle);
 }
 
 .editorWrapper > div {
@@ -82,7 +82,7 @@
     font-size: 11px;
     line-height: 1.4;
 
-    color: #999;
+    color: var(--fg-subtle);
 
     flex-shrink: 0;
 }

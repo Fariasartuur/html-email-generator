@@ -1,5 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import CodeMirror from "@uiw/react-codemirror";
+import { oneDark } from "@codemirror/theme-one-dark";
+import { useTheme } from "../../hooks/useTheme";
 import { html as htmlLanguage } from "@codemirror/lang-html";
 
 import styles from "./HtmlOutput.module.css";
@@ -20,6 +22,7 @@ const DEBOUNCE_MS = 500;
  *   demais para sincronizar), exibida abaixo da textarea sem bloquear a edição.
  */
 const HtmlOutput = ({ html, onChange, syncError }) => {
+    const { theme } = useTheme();
     const [text, setText] = useState(html);
     const [copied, setCopied] = useState(false);
 
@@ -73,6 +76,7 @@ const HtmlOutput = ({ html, onChange, syncError }) => {
 
             <div className={styles.editorWrapper}>
                 <CodeMirror
+                    theme={theme === 'dark' ? oneDark : 'light'}
                     value={text}
                     extensions={[htmlLanguage()]}
                     onChange={handleTextChange}

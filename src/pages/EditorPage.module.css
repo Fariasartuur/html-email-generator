@@ -9,7 +9,7 @@
     align-items: center;
     gap: 16px;
     padding: 12px 20px;
-    border-bottom: 1px solid #eee;
+    border-bottom: 1px solid var(--border);
 }
 
 .title {
@@ -63,7 +63,7 @@
 
     cursor: col-resize;
 
-    background: #eee;
+    background: var(--bg-strong);
 
     position: relative;
 
@@ -71,7 +71,7 @@
 }
 
 .resizer:hover {
-    background: #ccc;
+    background: var(--border-strong);
 }
 
 .resizer::after {
@@ -97,7 +97,7 @@
 }
 
 .emptyState {
-    color: #999;
+    color: var(--fg-subtle);
     text-align: center;
     margin-top: 40px;
     font-size: 14px;
@@ -124,11 +124,11 @@
     height: 32px;
 
     padding: 0;
-    border: 1px solid #ddd;
+    border: 1px solid var(--border-strong);
     border-radius: 6px;
 
-    background: #fff;
-    color: #666;
+    background: var(--bg-surface);
+    color: var(--fg-muted);
 
     font-size: 14px;
     font-weight: 600;
@@ -155,9 +155,9 @@
 .previewToggleButton:hover,
 .settingsButton:hover,
 .helpButton:hover {
-    background: #f5f5f5;
-    border-color: #ccc;
-    color: #222;
+    background: var(--bg-muted);
+    border-color: var(--border-strong);
+    color: var(--fg);
 }
 
 .tabs {
@@ -177,9 +177,9 @@
 }
 
 .tab {
-    background: #fff;
-    border: 1px solid #ddd;
-    color: #666;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-strong);
+    color: var(--fg-muted);
     border-radius: 6px;
     padding: 6px 12px;
     cursor: pointer;
@@ -187,17 +187,17 @@
 }
 
 .tab:hover {
-    background: #f5f5f5;
-    border-color: #ccc;
-    color: #222;
+    background: var(--bg-muted);
+    border-color: var(--border-strong);
+    color: var(--fg);
 }
 
 .activeTab {
-    background: #f5f5f5;
-    border: 1px solid #ccc;
-    color: #222;
+    background: var(--bg-muted);
+    border: 1px solid var(--border-strong);
+    color: var(--fg);
     cursor: pointer;
     border-radius: 6px;
     padding: 6px 12px;
-    box-shadow: inset 0 0 0 1px #ccc;
+    box-shadow: inset 0 0 0 1px var(--border-strong);
 }

@@ -1,4 +1,8 @@
+import { useTheme } from '../../hooks/useTheme'
+
 const Header = ({styles, setIsHelpOpen, setIsSettingsOpen, onExportJson, onImportJson, onNewProject }) => {
+    const { theme, toggleTheme } = useTheme()
+
     const handleImportClick = () => {
         document.getElementById('json-file-input').click()
     }
@@ -57,6 +61,15 @@ const Header = ({styles, setIsHelpOpen, setIsSettingsOpen, onExportJson, onImpor
                     aria-label="Como funciona?"
                 >
                     ?
+                </button>
+
+                <button
+                    className={styles.helpButton}
+                    onClick={toggleTheme}
+                    title={theme === 'dark' ? 'Usar tema claro' : 'Usar tema escuro'}
+                    aria-label={theme === 'dark' ? 'Usar tema claro' : 'Usar tema escuro'}
+                >
+                    {theme === 'dark' ? '☀️' : '🌙'}
                 </button>
 
                 <button

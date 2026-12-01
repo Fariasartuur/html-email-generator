@@ -1,7 +1,7 @@
 .emailCard {
     position: relative;
     padding: 20px;
-    border: 1px solid #ccc;
+    border: 1px solid var(--border-strong);
     border-radius: 5px;
     width: fit-content;
     transition: box-shadow 0.3s ease-in-out, transform 0.3s ease-in-out;
@@ -29,10 +29,10 @@
     font-size: 18px;
     line-height: 1;
     cursor: pointer;
-    color: #999;
+    color: var(--fg-subtle);
     padding: 4px 8px;
 }
 
 .deleteButton:hover {
-    color: #b71c1c;
+    color: var(--danger-fg);
 }

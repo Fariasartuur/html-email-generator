@@ -8,6 +8,8 @@ import {
     slicesToBlocks,
 } from '../../services/slicer'
 import { filenameSlug } from '../../services/autoLayout'
+import { useBackdrop } from '../../hooks/useTheme'
+import BackdropPicker from '../BackdropPicker/BackdropPicker'
 
 import styles from './SlicerModal.module.css'
 
@@ -54,6 +56,7 @@ const SlicerModal = ({ settings, existingImageBlocks, onCreateBlocks, onClose })
     const [isExporting, setIsExporting] = useState(false)
     const [error, setError] = useState(null)
     const [isDragOver, setIsDragOver] = useState(false)
+    const [backdrop, setBackdrop] = useBackdrop('slicer', 'checker')
 
     const viewportRef = useRef(null)
     const stageRef = useRef(null)
@@ -336,6 +339,8 @@ const SlicerModal = ({ settings, existingImageBlocks, onCreateBlocks, onClose })
                                     ))}
                                 </div>
 
+                                <BackdropPicker value={backdrop} onChange={setBackdrop} />
+
                                 <span className={styles.coords}>
                                     {art.width}×{art.height}px
                                     {hover && ` · x ${hover.x}, y ${hover.y}`}
@@ -345,7 +350,7 @@ const SlicerModal = ({ settings, existingImageBlocks, onCreateBlocks, onClose })
                             <div className={styles.viewport} ref={viewportRef}>
                                 <div
                                     ref={stageRef}
-                                    className={`${styles.stage} ${tool === 'h' ? styles.toolH : styles.toolV}`}
+                                    className={`${styles.stage} ${tool === 'h' ? styles.toolH : styles.toolV} bg-${backdrop}`}
                                     style={{ width: art.width * scale, height: art.height * scale }}
                                     onClick={handleStageClick}
                                     onPointerMove={(e) => setHover(toArtCoords(e))}

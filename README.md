@@ -26,6 +26,8 @@ Ferramenta para automatizar a montagem de blocos HTML de email marketing (tabela
 - **Configurações do projeto**: largura padrão, URL base, parâmetros UTM (source/medium/campaign)
 - **Edição direta do HTML** com sincronização de volta para os blocos (src, alt e href)
 - **Check de compatibilidade** por cliente de email (Outlook, Gmail, Yahoo) via `@emailens/engine`, além de verificação de link de descadastro e tag de open tracking do SFMC
+- **Modo escuro** (segue o tema do sistema na primeira visita; botão 🌙/☀️ no cabeçalho)
+- **Fundo de visualização** claro, escuro ou xadrez no Preview e no fatiador, para enxergar imagens com transparência (não altera o HTML)
 - **Projetos em JSON**: exportar e importar o projeto inteiro (para guardar ou compartilhar)
 
 ## Fatiador de arte (opcional)

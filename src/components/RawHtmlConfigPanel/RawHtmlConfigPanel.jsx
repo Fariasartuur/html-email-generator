@@ -1,4 +1,6 @@
 import CodeMirror from '@uiw/react-codemirror'
+import { oneDark } from '@codemirror/theme-one-dark'
+import { useTheme } from '../../hooks/useTheme'
 import { html as htmlLanguage } from '@codemirror/lang-html'
 
 import styles from './RawHtmlConfigPanel.module.css'
@@ -7,6 +9,7 @@ const RawHtmlConfigPanel = ({
     block,
     onChangeBlock,
 }) => {
+    const { theme } = useTheme()
 
     const handleChange = (value) => {
         onChangeBlock({
@@ -33,6 +36,7 @@ const RawHtmlConfigPanel = ({
             <div className={styles.editorWrapper}>
 
                 <CodeMirror
+                    theme={theme === 'dark' ? oneDark : 'light'}
                     value={block.content || ''}
                     extensions={[
                         htmlLanguage(),
