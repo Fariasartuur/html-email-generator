@@ -1,0 +1,174 @@
+.overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.4);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+}
+
+.modal {
+    background: white;
+    border-radius: 12px;
+    width: 640px;
+    max-width: calc(100vw - 32px);
+    max-height: calc(100vh - 64px);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 20px;
+    border-bottom: 1px solid #eee;
+}
+
+.header h2 {
+    font-size: 16px;
+    margin: 0;
+}
+
+.closeButton {
+    background: transparent;
+    border: none;
+    font-size: 20px;
+    cursor: pointer;
+    color: #999;
+}
+
+.body {
+    padding: 20px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.hint {
+    margin: 0;
+    font-size: 13px;
+    color: #666;
+    line-height: 1.5;
+}
+
+.textarea {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 10px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    font-family: ui-monospace, monospace;
+    font-size: 12px;
+    resize: vertical;
+}
+
+.proposal {
+    margin: 0;
+    padding: 0 0 0 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.proposal li {
+    border: 1px solid #eee;
+    border-radius: 8px;
+    padding: 8px 10px;
+    font-size: 13px;
+}
+
+.proposal li.warn {
+    border-color: #f0c36d;
+    background: #fffaf0;
+}
+
+.proposalHead {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    color: #555;
+}
+
+.thumbs {
+    display: flex;
+    gap: 2px;
+    margin-top: 6px;
+}
+
+.thumbs img {
+    height: 40px;
+    max-width: 100%;
+    object-fit: cover;
+    border-radius: 2px;
+    background: #f3f3f3;
+}
+
+.warningText {
+    display: block;
+    margin-top: 4px;
+    color: #9a6700;
+}
+
+.options {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.options label {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-size: 13px;
+    flex: 1;
+    min-width: 180px;
+}
+
+.options span {
+    font-weight: 600;
+    color: #555;
+}
+
+.options select {
+    padding: 8px 10px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    font-size: 13px;
+}
+
+.footer {
+    padding: 16px 20px;
+    border-top: 1px solid #eee;
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+}
+
+.primaryButton,
+.secondaryButton {
+    padding: 8px 20px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 13px;
+}
+
+.primaryButton {
+    border: none;
+    background: #1a1a1a;
+    color: white;
+}
+
+.primaryButton:disabled {
+    opacity: 0.5;
+    cursor: default;
+}
+
+.secondaryButton {
+    border: 1px solid #ddd;
+    background: white;
+    color: #333;
+}

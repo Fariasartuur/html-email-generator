@@ -1,6 +1,9 @@
 import styles from './ProjectSettingsModal.module.css'
 import { useState } from 'react'
 
+import { fillEmptyUtmContent } from '../../services/autoLayout'
+import { listPresets, savePreset, deletePreset, applyPreset } from '../../services/storage'
+
 
 const ConfigTab = ({ project, onChange }) => {
     const handleSettingChange = (field, value) => {
@@ -68,8 +71,105 @@ const ConfigTab = ({ project, onChange }) => {
                     placeholder="email_broad_campanha"
                 />
             </label>
+
+            <div className={styles.sectionTitle}>utm_content automático</div>
+
+            <label className={styles.field}>
+                <span>Padrão</span>
+                <select
+                    value={project.settings.utmContentPattern || 'filename'}
+                    onChange={(e) => handleSettingChange('utmContentPattern', e.target.value)}
+                >
+                    <option value="filename">Nome do arquivo</option>
+                    <option value="position">Posição (bloco1, bloco2_1…)</option>
+                    <option value="none">Deixar vazio</option>
+                </select>
+            </label>
+
+            <button
+                type="button"
+                className={styles.secondaryButton}
+                onClick={() =>
+                    onChange({
+                        ...project,
+                        blocks: fillEmptyUtmContent(
+                            project.blocks,
+                            project.settings.utmContentPattern || 'filename'
+                        ),
+                    })
+                }
+            >
+                Preencher utm_content vazios
+            </button>
         </>
     );
+}
+
+const PresetsTab = ({ project, onChange }) => {
+    const [presets, setPresets] = useState(listPresets)
+    const [name, setName] = useState('')
+
+    const handleSave = () => {
+        if (!name.trim()) return
+        setPresets(savePreset(name, project.settings))
+        setName('')
+    }
+
+    const handleApply = (preset) => {
+        onChange({ ...project, settings: applyPreset(project.settings, preset) })
+    }
+
+    const handleDelete = (preset) => {
+        if (window.confirm(`Excluir o preset "${preset.name}"?`)) {
+            setPresets(deletePreset(preset.id))
+        }
+    }
+
+    return (
+        <>
+            <p className={styles.hint}>
+                Presets guardam as configurações de um cliente (largura, base URL,
+                utm_source/medium e padrão de utm_content) neste navegador. O
+                utm_campaign não entra, porque muda a cada email.
+            </p>
+
+            {presets.length === 0 ? (
+                <p className={styles.hint}>Nenhum preset salvo ainda.</p>
+            ) : (
+                <ul className={styles.presetList}>
+                    {presets.map((preset) => (
+                        <li key={preset.id}>
+                            <div>
+                                <strong>{preset.name}</strong>
+                                <small>{preset.settings.baseUrl || 'sem base URL'}</small>
+                            </div>
+                            <button type="button" className={styles.secondaryButton} onClick={() => handleApply(preset)}>
+                                Aplicar
+                            </button>
+                            <button type="button" className={styles.dangerButton} onClick={() => handleDelete(preset)}>
+                                Excluir
+                            </button>
+                        </li>
+                    ))}
+                </ul>
+            )}
+
+            <div className={styles.sectionTitle}>Salvar configurações atuais</div>
+
+            <div className={styles.inlineForm}>
+                <input
+                    type="text"
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    onKeyDown={(e) => e.key === 'Enter' && handleSave()}
+                    placeholder="Nome do cliente (ex.: Comgás)"
+                />
+                <button type="button" className={styles.doneButton} onClick={handleSave} disabled={!name.trim()}>
+                    Salvar
+                </button>
+            </div>
+        </>
+    )
 }
 const ProjectSettingsModal = ({ project, onChange, onClose }) => {
     const [tab, setTab] = useState('settings')
@@ -95,7 +195,7 @@ const ProjectSettingsModal = ({ project, onChange, onClose }) => {
                         className={tab === 'template' ? styles.activeTab : styles.tab}
                         onClick={() => setTab('template')}
                     >
-                        Templates
+                        Presets de cliente
                     </button>
                 </div>
 
@@ -104,9 +204,7 @@ const ProjectSettingsModal = ({ project, onChange, onClose }) => {
                         <ConfigTab project={project} onChange={onChange} />
                     )}
                     {tab === 'template' && (
-                        <div className={styles.templateTab}>
-                            <p>Em breve...</p>
-                        </div>
+                        <PresetsTab project={project} onChange={onChange} />
                     )}
                 </div>
             </div>
