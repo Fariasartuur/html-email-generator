@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "exemplo",
+  "name": "Cliente Exemplo",
+  "settings": {
+    "defaultWidth": 600,
+    "baseUrl": "https://www.exemplo.com.br",
+    "utmContentPattern": "filename",
+    "utm": {
+      "source": "salesforce",
+      "medium": "email"
+    }
+  },
+  "header": { "type": "html", "file": "header.html" },
+  "footer": { "type": "html", "file": "footer.html" },
+  "sfmc": {
+    "contentBuilderFolder": "Exemplo/Emails"
+  },
+  "notes": "Perfil de exemplo. Para usar um bloco já existente no Content Builder, troque por { \"type\": \"contentBlock\", \"key\": \"chave-do-bloco\" }."
+}

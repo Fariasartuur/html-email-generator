@@ -18,7 +18,7 @@ Ferramenta para automatizar a montagem de blocos HTML de email marketing (tabela
 - **Colar URLs em lote** com montagem automática dos blocos (várias URLs na mesma linha forçam um grupo)
 - **Blocos de imagem** (single/group) com cálculo automático de largura proporcional e da largura da arte (`sourceWidth` automático, com opção manual)
 - **utm_content automático** pelo nome do arquivo ou pela posição (`bloco1`, `bloco2_1`…), sem sobrescrever o que foi digitado
-- **Presets de cliente** (largura, base URL, UTM source/medium, padrão de utm_content) salvos no navegador
+- **Perfis de cliente** com header/footer fixos (HTML ou bloco do Content Builder via `ContentBlockByKey`), largura, base URL e UTMs: importáveis/exportáveis em `.zip` — veja [docs/perfis-de-cliente.md](docs/perfis-de-cliente.md)
 - **Autosave**: o projeto aberto fica salvo no navegador e volta ao recarregar a página
 - **Blocos livres**: AMPscript (vai para o topo do HTML) e HTML personalizado
 - **Drag-and-drop em dois níveis**: reordenar blocos, e reordenar imagens dentro de um grupo
@@ -65,6 +65,9 @@ npm run dev     # servidor local
 npm test        # testes (cálculo de larguras, geração e parser de HTML, import)
 npm run lint
 npm run build
+npm run cli -- help   # CLI: gerar HTML, montar projeto a partir de URLs, validar perfis
 ```
+
+O CLI usa o mesmo código do app; detalhes em [docs/perfis-de-cliente.md](docs/perfis-de-cliente.md#pelo-terminal-cli).
 
 Protótipo desenvolvido com apoio do [Claude](https://claude.com), da Anthropic.

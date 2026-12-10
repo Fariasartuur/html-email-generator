@@ -11,7 +11,7 @@
 .modal {
     background: var(--bg-surface);
     border-radius: 12px;
-    width: 420px;
+    width: 480px;
     max-width: calc(100vw - 32px);
     max-height: calc(100vh - 64px);
     display: flex;
@@ -211,4 +211,80 @@
     border: 1px solid var(--border-strong);
     border-radius: 6px;
     font-size: 13px;
+}
+
+.currentProfile {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--bg-subtle);
+}
+
+.currentProfile > div {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    font-size: 13px;
+    min-width: 0;
+}
+
+.currentProfile small {
+    color: var(--fg-subtle);
+}
+
+.iconButton,
+.iconButtonDanger {
+    width: 30px;
+    height: 30px;
+    flex-shrink: 0;
+    border-radius: 6px;
+    border: 1px solid var(--border-strong);
+    background: var(--bg-surface);
+    color: var(--fg-muted);
+    cursor: pointer;
+    font-size: 14px;
+}
+
+.iconButton:hover {
+    background: var(--bg-muted);
+}
+
+.iconButtonDanger {
+    color: var(--danger-fg);
+}
+
+.iconButtonDanger:hover {
+    background: var(--danger-bg);
+}
+
+.errorText,
+.okText {
+    margin: 0;
+    font-size: 12px;
+    padding: 8px 10px;
+    border-radius: 6px;
+}
+
+.errorText {
+    color: var(--danger-fg);
+    background: var(--danger-bg);
+}
+
+.okText {
+    color: var(--success-fg);
+    background: var(--success-bg);
+}
+
+.linkButton {
+    border: none;
+    background: none;
+    padding: 0;
+    font: inherit;
+    color: var(--info-fg);
+    text-decoration: underline;
+    cursor: pointer;
 }

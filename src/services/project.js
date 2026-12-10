@@ -7,6 +7,8 @@
  * projeto é rejeitado com uma mensagem clara.
  */
 
+import { normalizeProfileSnapshot } from "./clientProfile.js";
+
 export const DEFAULT_SETTINGS = {
   defaultWidth: 600,
   baseUrl: "",
@@ -24,6 +26,8 @@ export function makeDefaultProject() {
     id: crypto.randomUUID(),
     name: "Novo projeto",
     settings: structuredClone(DEFAULT_SETTINGS),
+    // cópia do perfil de cliente (header/footer fixos), ou null
+    profile: null,
     blocks: [],
   };
 }
@@ -88,6 +92,7 @@ export function normalizeProject(raw) {
     id: raw.id || crypto.randomUUID(),
     name: raw.name || "Projeto importado",
     settings,
+    profile: normalizeProfileSnapshot(raw.profile),
     blocks: raw.blocks
       .filter((block) => block && BLOCK_TYPES.has(block.type))
       .map((block) => normalizeBlock(block, settings.defaultWidth)),
