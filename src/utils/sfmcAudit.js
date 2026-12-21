@@ -6,7 +6,7 @@
  *
  * - reconhece o que o SFMC resolve no envio (%%unsub_center_url%%,
  *   %%Member_Addr%%, ContentBlockByKey, AMPscript) e remove os falsos positivos;
- * - tira avisos que não se aplicam ao padrão (600px fixo, <title>, clientes
+ * - tira avisos que não se aplicam ao padrão (600px fixo, clientes
  *   fora do público, propriedades com alternativa já presente);
  * - rebaixa a lembretes o que é esperado nesse fluxo (alt vazio, muitas imagens);
  * - recalcula as notas de spam e acessibilidade com a mesma regra da biblioteca;
@@ -312,7 +312,7 @@ export function refineAudit(result, html) {
     });
   }
   const keptA11y = allA11y.filter(
-    (i) => !["link-no-accessible-name", "missing-title", "img-empty-alt", "table-missing-role"].includes(i.rule)
+    (i) => !["link-no-accessible-name", "img-empty-alt", "table-missing-role"].includes(i.rule)
   );
   const dedupe = (list) => {
     const seen = new Set();
