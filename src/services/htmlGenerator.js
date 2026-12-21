@@ -4,7 +4,7 @@ import {
 } from "../utils/rounding.js";
 
 import { buildLink } from "./utmBuilder.js";
-import { renderSection, renderSectionPreview } from "./clientProfile.js";
+import { renderSection, renderSectionPreview, replaceContentBlocksForPreview, splitLayout } from "./clientProfile.js";
 
 
 const IMG_STYLE = (width) =>
@@ -179,11 +179,13 @@ function renderBlock(block, projectSettings) {
 }
 
 
-/** O header/footer do perfil já tem a tag de open tracking? Evita duplicar. */
+/** O header/footer/layout do perfil já tem a tag de open tracking? Evita duplicar. */
 function hasOwnOpenCounter(profile) {
-    return ["header", "footer"].some(
-        (key) => profile?.[key]?.type === "html" && /name=["']opencounter["']/i.test(profile[key].html)
-    );
+    const htmls = [
+        ...["header", "footer"].filter((key) => profile?.[key]?.type === "html").map((key) => profile[key].html),
+        profile?.layout?.html || "",
+    ];
+    return htmls.some((html) => /name=["']opencounter["']/i.test(html));
 }
 
 /**
@@ -194,8 +196,11 @@ function hasOwnOpenCounter(profile) {
  *
  * @param {object} project
  * @param {{ preview?: boolean }} [options]
- *   preview: troca blocos do SFMC (ContentBlockByKey) por uma faixa indicativa,
- *   já que eles só existem dentro do SFMC. Nunca use no HTML que vai para o SFMC.
+ *   preview: troca blocos do SFMC (ContentBlockByKey/Name/ID, em qualquer parte
+ *   do HTML) por uma faixa indicativa, já que eles só existem dentro do SFMC.
+ *   Nunca use no HTML que vai para o SFMC.
+ *
+ * Com layout no perfil, o resultado é layout-antes + (AMP + tabela) + layout-depois.
  */
 export function generateHtml(project, options = {}) {
     const { preview = false } = options;
@@ -236,13 +241,11 @@ export function generateHtml(project, options = {}) {
         `</table>`
     ].join("\n");
 
-    if (!ampBlocks) {
-        return bodyHtml;
-    }
+    const email = ampBlocks ? [ampBlocks, "", bodyHtml].join("\n") : bodyHtml;
 
-    return [
-        ampBlocks,
-        "",
-        bodyHtml
-    ].join("\n");
+    // Layout do perfil: a "casca" do documento em volta do email ({{EMAIL}}).
+    const layout = splitLayout(project.profile?.layout);
+    const html = layout ? `${layout[0]}${email}${layout[1]}` : email;
+
+    return preview ? replaceContentBlocksForPreview(html, width) : html;
 }

@@ -23,6 +23,7 @@
  */
 
 import { buildLink } from "./utmBuilder.js";
+import { splitLayout } from "./clientProfile.js";
 
 const FREE_CONTENT_TYPES = new Set(["amp", "raw-html"]);
 
@@ -37,15 +38,21 @@ function countImagesInHtml(html) {
  * Posições vindas de blocos de conteúdo livre são `null` (não sincronizáveis).
  */
 function buildImageSlots(blocks, profile) {
-  // Mesma ordem do htmlGenerator: AMP, header do perfil, blocos, footer do perfil.
+  // Mesma ordem do htmlGenerator: layout (antes), AMP, header do perfil,
+  // blocos, footer do perfil, layout (depois).
   const asFreeBlock = (section) =>
     section?.type === "html" ? [{ type: "raw-html", content: section.html }] : [];
 
+  const layout = splitLayout(profile?.layout);
+  const layoutPart = (index) => (layout ? [{ type: "raw-html", content: layout[index] }] : []);
+
   const ordered = [
+    ...layoutPart(0),
     ...blocks.filter((block) => block.type === "amp"),
     ...asFreeBlock(profile?.header),
     ...blocks.filter((block) => block.type !== "amp"),
     ...asFreeBlock(profile?.footer),
+    ...layoutPart(1),
   ];
 
   const slots = [];

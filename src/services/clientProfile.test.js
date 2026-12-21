@@ -172,3 +172,73 @@ describe("ajustes para o padrão Pontes", () => {
     expect(generateHtml(project).match(/opencounter/g)).toHaveLength(1);
   });
 });
+
+describe("layout do documento", () => {
+  const LAYOUT = '<!DOCTYPE html>\n<html><body style="background-color:#DCDCDC; margin:0;">\n<table width="600" align="center" style="background-color:#ffffff;"><tr><td>\n{{EMAIL}}\n</td></tr></table>\n</body></html>\n';
+  const WEPINK_FOOTER = '%%=ContentBlockByKey("footer_pink")=%%\n<table width="0"><tr><td><custom name="opencounter" type="tracking"></custom></td></tr></table>';
+
+  function projectWith(profile, blocks = []) {
+    const project = makeDefaultProject();
+    project.profile = profileSnapshot(profile);
+    project.blocks = blocks;
+    return project;
+  }
+
+  it("envolve o email com o layout (Comgás: fundo cinza + tabela branca)", () => {
+    const profile = profileFromFiles({
+      "comgas/client.json": JSON.stringify({ name: "Comgás", layout: { file: "layout.html" } }),
+      "comgas/layout.html": LAYOUT,
+    });
+    const html = generateHtml(projectWith(profile, [{ id: "a", type: "amp", content: "%%[ SET @x = 1 ]%%" }]));
+    expect(html.startsWith("<!DOCTYPE html>")).toBe(true);
+    expect(html).toContain('background-color:#DCDCDC');
+    expect(html.indexOf("%%[ SET @x")).toBeGreaterThan(html.indexOf("<body"));
+    expect(html.trim().endsWith("</html>")).toBe(true);
+    expect(html).not.toContain("{{EMAIL}}");
+  });
+
+  it("exige exatamente um {{EMAIL}}", () => {
+    expect(() => normalizeProfile({ name: "X", layout: { html: "<body></body>" } })).toThrow(/exatamente uma vez/);
+    expect(() => normalizeProfile({ name: "X", layout: { html: "{{EMAIL}}{{EMAIL}}" } })).toThrow(/encontrei 2/);
+    expect(() => normalizeProfile({ name: "X", layout: { file: "nao.html" } })).toThrow(/nao.html/);
+  });
+
+  it("ida e volta pelo zip leva o layout.html", async () => {
+    const profile = normalizeProfile({ name: "Comgás", layout: { html: LAYOUT } });
+    expect(profileToFiles(profile)["layout.html"]).toBe(LAYOUT);
+    expect(JSON.parse(profileToFiles(profile)["client.json"]).layout).toEqual({ file: "layout.html" });
+    expect((await importProfile("comgas.zip", await profileToZip(profile, "uint8array"))).layout.html).toBe(LAYOUT);
+  });
+
+  it("opencounter no footer em HTML com bloco do SFMC não é repetido; preview troca o bloco", () => {
+    const profile = normalizeProfile({
+      name: "WePink",
+      header: { type: "contentBlock", key: "header_snippet" },
+      footer: { type: "html", html: WEPINK_FOOTER },
+    });
+    const project = projectWith(profile);
+    const real = generateHtml(project);
+    expect(real.match(/opencounter/g)).toHaveLength(1);
+    expect(real).toContain('%%=ContentBlockByKey("footer_pink")=%%');
+
+    const preview = generateHtml(project, { preview: true });
+    expect(preview).not.toMatch(/ContentBlockByKey\(/);
+    expect(preview).toContain("footer_pink");
+    expect(preview).toContain("header_snippet");
+  });
+
+  it("projeto exportado carrega o layout e o parser ignora imagens dele", () => {
+    const layout = '<body><img src="https://x.com/pixel.png">{{EMAIL}}<img src="https://x.com/rodape.png"></body>';
+    const profile = normalizeProfile({ name: "L", layout: { html: layout } });
+    const project = projectWith(profile, [
+      { id: "s", type: "single", sourceWidth: null, targetWidth: 600, images: [{ id: "i", url: "https://x.com/a.png", originalWidth: 600, originalHeight: 100, alt: "", link: { mode: "none", path: "", href: "", utmContent: "" } }] },
+    ]);
+    const roundTrip = normalizeProject(JSON.parse(JSON.stringify(project)));
+    expect(roundTrip.profile.layout.html).toBe(layout);
+
+    const edited = generateHtml(project).replace('alt=""', 'alt="novo"');
+    const result = parseHtmlToBlocks(edited, project);
+    expect(result.ok).toBe(true);
+    expect(result.blocks[0].images[0].alt).toBe("novo");
+  });
+});

@@ -113,6 +113,7 @@ const ProfilesTab = ({ project, onChange }) => {
                             <small>
                                 Header: {describeSection(project.profile.header)} · Footer:{' '}
                                 {describeSection(project.profile.footer)}
+                                {project.profile.layout && ' · Layout próprio'}
                             </small>
                         </>
                     ) : (
@@ -152,6 +153,7 @@ const ProfilesTab = ({ project, onChange }) => {
                                 <small>
                                     {profile.settings.defaultWidth}px · header {describeSection(profile.header)} ·
                                     footer {describeSection(profile.footer)}
+                                    {profile.layout && ' · com layout'}
                                 </small>
                             </div>
                             <button type="button" className={styles.secondaryButton} onClick={() => applyToProject(profile)}>

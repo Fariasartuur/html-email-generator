@@ -18,6 +18,12 @@
  *   { "type": "html", "html": "<table>...</table>" }  (embutido)
  *   { "type": "contentBlock", "key": "chave-no-sfmc" } -> %%=ContentBlockByKey("...")=%%
  *
+ * Layout (opcional): a "casca" do documento em volta do email — doctype,
+ * <body> com fundo, pré-header oculto, blocos fora da tabela principal etc.
+ *   { "file": "layout.html" } ou { "html": "..." }
+ * O HTML precisa ter o marcador {{EMAIL}} exatamente uma vez: é onde entram
+ * os blocos AMPscript e a tabela principal (header + blocos + footer).
+ *
  * Este módulo não usa DOM: roda no navegador e no Node (CLI).
  */
 
@@ -26,6 +32,7 @@ import JSZip from "jszip";
 export const PROFILE_SCHEMA_VERSION = 1;
 const SECTION_TYPES = new Set(["none", "html", "contentBlock"]);
 const UTM_CONTENT_PATTERNS = new Set(["filename", "position", "none"]);
+export const LAYOUT_MARKER = "{{EMAIL}}";
 
 export function slugify(value) {
   return String(value || "")
@@ -65,6 +72,35 @@ function normalizeSection(raw, readFile, label) {
     throw new Error(`${label}: o arquivo "${file}" não foi encontrado na pasta do perfil.`);
   }
   return { type: "html", html };
+}
+
+/** Layout do documento: null (sem layout) ou { html } com um único {{EMAIL}}. */
+function normalizeLayout(raw, readFile) {
+  if (!raw) return null;
+  let html;
+  if (typeof raw.html === "string") {
+    html = raw.html;
+  } else {
+    const file = raw.file || "layout.html";
+    html = readFile(file);
+    if (html === undefined) {
+      throw new Error(`layout: o arquivo "${file}" não foi encontrado na pasta do perfil.`);
+    }
+  }
+  const count = html.split(LAYOUT_MARKER).length - 1;
+  if (count !== 1) {
+    throw new Error(
+      `layout: o HTML precisa ter o marcador ${LAYOUT_MARKER} exatamente uma vez (encontrei ${count}).`
+    );
+  }
+  return { html };
+}
+
+/** Partes do layout antes e depois do marcador ({{EMAIL}}). */
+export function splitLayout(layout) {
+  if (!layout?.html) return null;
+  const index = layout.html.indexOf(LAYOUT_MARKER);
+  return [layout.html.slice(0, index), layout.html.slice(index + LAYOUT_MARKER.length)];
 }
 
 /**
@@ -107,6 +143,7 @@ export function normalizeProfile(raw, readFile = () => undefined) {
     },
     header: normalizeSection(raw.header, readFile, "header"),
     footer: normalizeSection(raw.footer, readFile, "footer"),
+    layout: normalizeLayout(raw.layout, readFile),
     sfmc: {
       contentBuilderFolder: String(raw.sfmc?.contentBuilderFolder || ""),
     },
@@ -141,6 +178,7 @@ export function profileSnapshot(profile) {
     name: profile.name,
     header: profile.header,
     footer: profile.footer,
+    layout: profile.layout ?? null,
     sfmc: profile.sfmc,
   });
 }
@@ -208,9 +246,12 @@ export function profileToFiles(profile) {
     settings: profile.settings,
     header: sectionOut(profile.header, "header"),
     footer: sectionOut(profile.footer, "footer"),
+    ...(profile.layout?.html ? { layout: { file: "layout.html" } } : {}),
     sfmc: profile.sfmc,
     notes: profile.notes,
   };
+
+  if (profile.layout?.html) files["layout.html"] = profile.layout.html;
 
   return { "client.json": `${JSON.stringify(client, null, 2)}\n`, ...files };
 }
@@ -284,4 +325,26 @@ export function renderSectionPreview(section, label, width) {
     `    </tr>`,
     `</table>`,
   ].join("\n");
+}
+
+const CONTENT_BLOCK_CALL = /%%=\s*ContentBlockBy(Key|Name|ID)\(\s*["']([^"']+)["']\s*\)\s*=%%/gi;
+
+/**
+ * Para o preview: troca chamadas ContentBlockByKey/Name/ID que aparecem no
+ * meio de qualquer HTML (layout, header/footer em HTML, blocos livres) por
+ * uma faixa indicativa — o conteúdo real só existe dentro do SFMC.
+ */
+export function replaceContentBlocksForPreview(html, width) {
+  return String(html).replace(CONTENT_BLOCK_CALL, (_, kind, key) => {
+    const safeKey = key.replace(/[<>&"]/g, "");
+    return [
+      `<table cellpadding="0" cellspacing="0" width="${width}" align="center">`,
+      `    <tr>`,
+      `        <td style="padding: 18px; background: #f3f3f3; border: 1px dashed #9a9a9a; font: 12px/1.4 sans-serif; color: #555; text-align: center;">`,
+      `            Bloco do SFMC <strong>${safeKey}</strong> (ContentBlockBy${kind})<br />(o conteúdo real só aparece no SFMC)`,
+      `        </td>`,
+      `    </tr>`,
+      `</table>`,
+    ].join("\n");
+  });
 }
