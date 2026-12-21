@@ -8,9 +8,15 @@ import {
     getIssueIcon,
     normalizeProvider,
     uniqueIssues,
-    checkSalesforceUnsubscribe,
-    checkSalesforceOpenTracking,
 } from "../../utils/checkUtils.js";
+import { refineAudit } from "../../utils/sfmcAudit.js";
+
+const UNSUB_STATUS = {
+    found: { ok: true, badge: "Detectado", text: "Link de descadastro do SFMC identificado no HTML." },
+    profileCenter: { ok: true, badge: "Central", text: "Descadastro pela central de preferências (%%profile_center_url%%)." },
+    contentBlock: { ok: true, badge: "No bloco", text: "Não está no HTML, mas há bloco do SFMC (ContentBlockByKey) — normalmente o footer traz o descadastro. Confira no bloco." },
+    missing: { ok: false, badge: "Revisar", text: "Nenhum descadastro do SFMC (%%unsub_center_url%% ou %%profile_center_url%%) foi identificado." },
+};
 
 const Check = ({ html }) => {
     const [result, setResult] = useState(null);
@@ -60,81 +66,21 @@ const Check = ({ html }) => {
         };
     }, [html]);
 
-    const salesforceChecks = useMemo(() => {
-        return {
-            unsubscribe: checkSalesforceUnsubscribe(html),
-
-            openTracking: checkSalesforceOpenTracking(html),
-        };
-    }, [html]);
-
     const data = useMemo(() => {
         if (!result) {
             return null;
         }
 
-        const compatibilityWarnings = result.compatibility?.warnings || [];
-
-        const filteredCompatibility = compatibilityWarnings.filter((issue) => {
-            if (issue.severity !== "error" && issue.severity !== "warning") {
-                return false;
-            }
-
-            if (provider === "all") {
-                return true;
-            }
-
-            return normalizeProvider(issue.client) === provider;
-        });
+        // Ajuste ao padrão SFMC: tira falsos positivos e recalcula as notas
+        const refined = refineAudit(result, html);
 
         const compatibilityIssues = uniqueIssues(
-            filteredCompatibility,
+            refined.compatibility.filter(
+                (issue) => provider === "all" || normalizeProvider(issue.client) === provider,
+            ),
             (issue) =>
                 `${issue.client}-${issue.property}-${issue.rule}-${issue.message}`,
         );
-
-        const overflowIssues = result.overflow?.issues || [];
-
-        const responsiveIssues = overflowIssues.filter(
-            (issue) =>
-                issue.severity === "error" || issue.severity === "warning",
-        );
-
-        const spamIssues = result.spam?.issues || [];
-
-        const accessibilityIssues = result.accessibility?.issues || [];
-
-        const accessibilityErrors = uniqueIssues(
-            accessibilityIssues.filter(
-                (issue) =>
-                    issue.severity === "error" &&
-                    issue.rule !== "link-no-accessible-name",
-            ),
-            (issue) => `${issue.rule}-${issue.message}`,
-        );
-
-        const accessibilityWarnings = uniqueIssues(
-            accessibilityIssues.filter((issue) => issue.severity === "warning"),
-            (issue) => `${issue.rule}-${issue.message}`,
-        );
-
-        const accessibilityInfo = uniqueIssues(
-            accessibilityIssues.filter(
-                (issue) =>
-                    issue.severity === "info" &&
-                    issue.rule !== "img-empty-alt" &&
-                    issue.rule !== "table-missing-role",
-            ),
-            (issue) => `${issue.rule}-${issue.message}`,
-        );
-
-        const inaccessibleLinksCount = accessibilityIssues.filter(
-            (issue) => issue.rule === "link-no-accessible-name",
-        ).length;
-
-        const emptyAltCount = accessibilityIssues.filter(
-            (issue) => issue.rule === "img-empty-alt",
-        ).length;
 
         const links = result.links?.links || [];
 
@@ -148,79 +94,49 @@ const Check = ({ html }) => {
 
         const salesforceWarnings = [];
 
-        if (!salesforceChecks.unsubscribe) {
-            salesforceWarnings.push({
-                severity: "warning",
-                rule: "salesforce-unsubscribe",
-            });
+        if (refined.sfmc.unsubscribe === "missing") {
+            salesforceWarnings.push({ severity: "warning", rule: "salesforce-unsubscribe" });
         }
 
-        if (!salesforceChecks.openTracking) {
-            salesforceWarnings.push({
-                severity: "warning",
-                rule: "salesforce-opencounter",
-            });
+        if (!refined.sfmc.openTracking) {
+            salesforceWarnings.push({ severity: "warning", rule: "salesforce-opencounter" });
         }
 
         const visibleIssues = [
-            ...spamIssues,
+            ...refined.spam.issues,
             ...compatibilityIssues,
-            ...responsiveIssues,
-            ...accessibilityErrors,
-            ...accessibilityWarnings,
+            ...refined.responsive,
+            ...refined.accessibility.errors,
+            ...refined.accessibility.warnings,
+            ...refined.pattern,
             ...salesforceWarnings,
-
-            ...(placeholderLinksCount > 0
-                ? [
-                      {
-                          severity: "warning",
-                          rule: "placeholder-links",
-                      },
-                  ]
-                : []),
         ];
 
-        const errors = visibleIssues.filter(
-            (issue) => issue.severity === "error",
-        ).length;
-
-        const warnings = visibleIssues.filter(
-            (issue) => issue.severity === "warning",
-        ).length;
+        const errors = visibleIssues.filter((issue) => issue.severity === "error").length;
+        const warnings = visibleIssues.filter((issue) => issue.severity === "warning").length;
 
         return {
+            sfmc: refined.sfmc,
             compatibilityIssues,
-            responsiveIssues,
-            spamIssues,
-
-            accessibilityErrors,
-            accessibilityWarnings,
-            accessibilityInfo,
-
-            inaccessibleLinksCount,
-            emptyAltCount,
-
+            responsiveIssues: refined.responsive,
+            spamIssues: refined.spam.issues,
+            accessibilityErrors: refined.accessibility.errors,
+            accessibilityWarnings: refined.accessibility.warnings,
+            reminders: refined.reminders,
+            patternIssues: refined.pattern,
             placeholderLinksCount,
             httpsCount,
-
             totalLinks: result.links?.totalLinks || links.length,
-
             errors,
             warnings,
-
             htmlSize: result.size?.humanSize || "-",
-
             imageCount: result.images?.total || 0,
-
             clipped: result.size?.clipped ?? false,
-
-            spamScore: result.spam?.score ?? null,
-
-            spamLevel: result.spam?.level || null,
-
-            accessibilityScore: result.accessibility?.score ?? null,
+            spamScore: refined.spam.score,
+            spamLevel: refined.spam.level,
+            accessibilityScore: refined.accessibility.score,
         };
-    }, [result, provider, salesforceChecks]);
+    }, [result, provider, html]);
 
     if (isChecking && !result) {
         return (
@@ -361,65 +277,49 @@ const Check = ({ html }) => {
                         <div>
                             <h3>Salesforce Marketing Cloud</h3>
 
-                            <span>Validações específicasdo SFMC</span>
+                            <span>Validações específicas do SFMC</span>
                         </div>
 
                         <div className={styles.salesforceLogo}>SFMC</div>
                     </div>
 
                     <div className={styles.salesforceChecks}>
-                        <div className={styles.salesforceCheck}>
-                            <div
-                                className={
-                                    salesforceChecks.unsubscribe
-                                        ? styles.salesforceSuccessIcon
-                                        : styles.salesforceWarningIcon
-                                }
-                            >
-                                {salesforceChecks.unsubscribe ? "✓" : "!"}
-                            </div>
+                        <SfmcCheck
+                            ok={UNSUB_STATUS[data.sfmc.unsubscribe].ok}
+                            title="Descadastro"
+                            text={UNSUB_STATUS[data.sfmc.unsubscribe].text}
+                            badge={UNSUB_STATUS[data.sfmc.unsubscribe].badge}
+                        />
 
-                            <div className={styles.salesforceCheckBody}>
-                                <strong>Descadastro</strong>
-
-                                <p>
-                                    {salesforceChecks.unsubscribe
-                                        ? "Mecanismo de descadastro identificado no HTML."
-                                        : "Nenhum mecanismo de descadastro do Salesforce foi identificado."}
-                                </p>
-                            </div>
-
-                            <span
-                                className={
-                                    salesforceChecks.unsubscribe
-                                        ? styles.salesforceSuccessBadge
-                                        : styles.salesforceWarningBadge
-                                }
-                            >
-                                {salesforceChecks.unsubscribe
-                                    ? "Detectado"
-                                    : "Revisar"}
-                            </span>
-                        </div>
+                        <SfmcCheck
+                            ok={data.sfmc.physicalAddress}
+                            title="Endereço do remetente"
+                            text={
+                                data.sfmc.physicalAddress
+                                    ? "Variáveis %%Member_Addr%% / %%Member_City%% encontradas (o SFMC preenche no envio)."
+                                    : "Não encontrei %%Member_Addr%% no HTML. Se o endereço estiver num bloco do SFMC, tudo bem."
+                            }
+                            badge={data.sfmc.physicalAddress ? "Detectado" : "Revisar"}
+                        />
 
                         {/* OPEN COUNTER */}
 
                         <div className={styles.salesforceCheck}>
                             <div
                                 className={
-                                    salesforceChecks.openTracking
+                                    data.sfmc.openTracking
                                         ? styles.salesforceSuccessIcon
                                         : styles.salesforceWarningIcon
                                 }
                             >
-                                {salesforceChecks.openTracking ? "✓" : "!"}
+                                {data.sfmc.openTracking ? "✓" : "!"}
                             </div>
 
                             <div className={styles.salesforceCheckBody}>
                                 <strong>Open tracking</strong>
 
                                 <p>
-                                    {salesforceChecks.openTracking
+                                    {data.sfmc.openTracking
                                         ? "Tag opencounter identificada no HTML."
                                         : "A tag opencounter não foi encontrada. O tracking de abertura pode não funcionar."}
                                 </p>
@@ -427,18 +327,66 @@ const Check = ({ html }) => {
 
                             <span
                                 className={
-                                    salesforceChecks.openTracking
+                                    data.sfmc.openTracking
                                         ? styles.salesforceSuccessBadge
                                         : styles.salesforceWarningBadge
                                 }
                             >
-                                {salesforceChecks.openTracking
+                                {data.sfmc.openTracking
                                     ? "Detectado"
                                     : "Revisar"}
                             </span>
                         </div>
                     </div>
                 </section>
+
+                {/* PADRÃO DO EMAIL */}
+
+                {data.patternIssues.length > 0 && (
+                    <section className={styles.section}>
+                        <div className={styles.sectionHeader}>
+                            <div>
+                                <h3>Padrão do email</h3>
+
+                                <span>Variáveis, larguras e imagens</span>
+                            </div>
+
+                            <div className={styles.sectionBadge}>
+                                {data.patternIssues.length}
+                            </div>
+                        </div>
+
+                        <div className={styles.issues}>
+                            {data.patternIssues.map((issue, index) => (
+                                <Issue key={`${issue.rule}-${index}`} issue={issue} />
+                            ))}
+                        </div>
+                    </section>
+                )}
+
+                {/* LEMBRETES */}
+
+                {data.reminders.length > 0 && (
+                    <section className={styles.section}>
+                        <div className={styles.sectionHeader}>
+                            <div>
+                                <h3>Lembretes</h3>
+
+                                <span>Não contam como erro</span>
+                            </div>
+
+                            <div className={styles.sectionBadge}>
+                                {data.reminders.length}
+                            </div>
+                        </div>
+
+                        <div className={styles.issues}>
+                            {data.reminders.map((issue, index) => (
+                                <Issue key={`${issue.rule}-${index}`} issue={issue} />
+                            ))}
+                        </div>
+                    </section>
+                )}
 
                 {/* SPAM */}
 
@@ -449,7 +397,7 @@ const Check = ({ html }) => {
                                 <h3>Spam</h3>
 
                                 <span>
-                                    Risco {data.spamLevel || "desconhecido"}
+                                    Risco {data.spamLevel || "desconhecido"} · nota {data.spamScore}
                                 </span>
                             </div>
 
@@ -531,8 +479,7 @@ const Check = ({ html }) => {
                 {/* ACESSIBILIDADE */}
 
                 {(data.accessibilityErrors.length > 0 ||
-                    data.accessibilityWarnings.length > 0 ||
-                    data.inaccessibleLinksCount > 0) && (
+                    data.accessibilityWarnings.length > 0) && (
                     <section className={styles.section}>
                         <div className={styles.sectionHeader}>
                             <div>
@@ -543,8 +490,7 @@ const Check = ({ html }) => {
 
                             <div className={styles.sectionBadge}>
                                 {data.accessibilityErrors.length +
-                                    data.accessibilityWarnings.length +
-                                    (data.inaccessibleLinksCount > 0 ? 1 : 0)}
+                                    data.accessibilityWarnings.length}
                             </div>
                         </div>
 
@@ -563,17 +509,6 @@ const Check = ({ html }) => {
                                 />
                             ))}
 
-                            {data.inaccessibleLinksCount > 0 && (
-                                <Issue
-                                    issue={{
-                                        severity: "error",
-
-                                        rule: "link-no-accessible-name",
-
-                                        message: `${data.inaccessibleLinksCount} links não possuem nome acessível.`,
-                                    }}
-                                />
-                            )}
                         </div>
                     </section>
                 )}
@@ -669,6 +604,23 @@ const Check = ({ html }) => {
         </div>
     );
 };
+
+const SfmcCheck = ({ ok, title, text, badge }) => (
+    <div className={styles.salesforceCheck}>
+        <div className={ok ? styles.salesforceSuccessIcon : styles.salesforceWarningIcon}>
+            {ok ? "✓" : "!"}
+        </div>
+
+        <div className={styles.salesforceCheckBody}>
+            <strong>{title}</strong>
+            <p>{text}</p>
+        </div>
+
+        <span className={ok ? styles.salesforceSuccessBadge : styles.salesforceWarningBadge}>
+            {badge}
+        </span>
+    </div>
+);
 
 const Issue = ({ issue, showClient = false }) => {
     const severity = issue.severity || "info";
