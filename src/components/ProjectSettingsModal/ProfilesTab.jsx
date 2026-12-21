@@ -76,9 +76,15 @@ const ProfilesTab = ({ project, onChange }) => {
     const handleCreate = () => {
         if (!name.trim()) return
         try {
+            // campanha só vira padrão do perfil se for variável do SFMC
+            // (ex.: %%Emailname_%%); uma campanha avulsa é do email, não do cliente
+            const { campaign, ...utm } = project.settings.utm || {}
             const profile = normalizeProfile({
                 name,
-                settings: project.settings,
+                settings: {
+                    ...project.settings,
+                    utm: campaign && campaign.includes('%%') ? { ...utm, campaign } : utm,
+                },
                 // aproveita header/footer do perfil atual do projeto, se houver
                 header: project.profile?.header,
                 footer: project.profile?.footer,

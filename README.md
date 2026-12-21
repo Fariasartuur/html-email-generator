@@ -22,7 +22,7 @@ Ferramenta para automatizar a montagem de blocos HTML de email marketing (tabela
 - **Autosave**: o projeto aberto fica salvo no navegador e volta ao recarregar a página
 - **Blocos livres**: AMPscript (vai para o topo do HTML) e HTML personalizado
 - **Drag-and-drop em dois níveis**: reordenar blocos, e reordenar imagens dentro de um grupo
-- **Sistema de links por imagem**: UTM automática (herdando configuração global do projeto), link customizado, ou sem link
+- **Sistema de links por imagem**: UTM automática (herdando configuração global do projeto; aceita URL completa, como um link de reserva, e substitui UTMs antigas), link customizado, ou sem link. Variáveis do SFMC como `%%Emailname_%%` são mantidas sem codificar
 - **Configurações do projeto**: largura padrão, URL base, parâmetros UTM (source/medium/campaign)
 - **Edição direta do HTML** com sincronização de volta para os blocos (src, alt e href)
 - **Check de compatibilidade** por cliente de email (Outlook, Gmail, Yahoo) via `@emailens/engine`, além de verificação de link de descadastro e tag de open tracking do SFMC

@@ -39,7 +39,7 @@ comgas/
 |---|---|
 | `id` | Identificador (opcional; é gerado a partir do `name`). Perfis com o mesmo id se substituem ao importar. |
 | `settings.utmContentPattern` | `filename` (nome do arquivo), `position` (`bloco1`, `bloco2_1`…) ou `none` |
-| `settings.utm` | Só `source` e `medium`: o `utm_campaign` muda a cada email e fica no projeto |
+| `settings.utm` | `source` e `medium`; `campaign` é opcional e serve para uma campanha padrão dinâmica, como `%%Emailname_%%` (fica sem codificar no link). Uma campanha avulsa digitada no projeto sempre tem prioridade |
 | `header` / `footer` | Veja abaixo |
 | `sfmc.contentBuilderFolder` | Pasta onde os emails desse cliente ficam no Content Builder (usada pela automação com o Claude) |
 
@@ -54,7 +54,11 @@ comgas/
 
 O bloco do SFMC é a melhor opção quando o header/footer **já existe** no Content Builder: se alguém atualizar o bloco lá, todos os emails passam a usar a versão nova. No preview do app ele aparece como uma faixa indicativa, porque o conteúdo real só existe dentro do SFMC.
 
-O HTML final fica assim: blocos AMPscript → tabela principal com **header**, blocos do email, **footer** e a tag de open tracking.
+O HTML final fica assim: blocos AMPscript → tabela principal com **header**, blocos do email, **footer** e a tag de open tracking (que não é repetida se o header/footer já tiver uma).
+
+### Trechos opcionais
+
+Arquivos extras na pasta (ex.: `snippets/primeiro-nome.amp`) são ignorados pelo app e pelo CLI, mas ficam versionados junto do perfil e podem ser usados pela skill do Claude ou colados num bloco AMPscript quando o email precisar.
 
 ## No app
 

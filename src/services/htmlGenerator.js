@@ -179,6 +179,13 @@ function renderBlock(block, projectSettings) {
 }
 
 
+/** O header/footer do perfil já tem a tag de open tracking? Evita duplicar. */
+function hasOwnOpenCounter(profile) {
+    return ["header", "footer"].some(
+        (key) => profile?.[key]?.type === "html" && /name=["']opencounter["']/i.test(profile[key].html)
+    );
+}
+
 /**
  * Gera o HTML final do projeto.
  *
@@ -221,7 +228,9 @@ export function generateHtml(project, options = {}) {
         `    <tr>`,
         `        <td>`,
         bodyBlocks,
-        `        <custom name="opencounter" type="tracking" />`,
+        ...(hasOwnOpenCounter(project.profile)
+            ? []
+            : [`        <custom name="opencounter" type="tracking" />`]),
         `        </td>`,
         `    </tr>`,
         `</table>`

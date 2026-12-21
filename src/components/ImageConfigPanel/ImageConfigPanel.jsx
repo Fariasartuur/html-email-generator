@@ -90,12 +90,12 @@ const ImageConfigPanel = ({ image, onChange }) => {
             {image.link.mode === 'utm-global' && (
                 <>
                     <label className={styles.field}>
-                        <span>Path (opcional)</span>
+                        <span>Path ou URL completa (opcional)</span>
                         <input
                             type="text"
                             value={image.link.path || ''}
                             onChange={(e) => handleLinkFieldChange('path', e.target.value)}
-                            placeholder="/produto/exemplo"
+                            placeholder="/produto/exemplo ou https://link-de-reserva..."
                         />
                     </label>
                     <label className={styles.field}>

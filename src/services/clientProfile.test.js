@@ -151,3 +151,24 @@ describe("projeto com perfil", () => {
     expect(generateHtml(roundTrip)).toBe(generateHtml(project));
   });
 });
+
+describe("ajustes para o padrão Pontes", () => {
+  const legal = '<table align="center" width="600px"><custom name="opencounter" type="tracking"></custom><tr><td><a href="%%unsub_center_url%%">clique aqui</a></td></tr></table>';
+
+  it("campanha padrão do perfil entra quando o projeto não tem campanha", () => {
+    const profile = normalizeProfile({ name: "Atlante", settings: { utm: { campaign: "%%Emailname_%%" } } });
+    expect(settingsFromProfile(profile, { utm: {} }).utm.campaign).toBe("%%Emailname_%%");
+    expect(settingsFromProfile(profile, { utm: { campaign: "bf" } }).utm.campaign).toBe("bf");
+  });
+
+  it("não duplica o opencounter quando o footer já tem", () => {
+    const profile = normalizeProfile({ name: "Atlante", footer: { type: "html", html: legal } });
+    const project = makeDefaultProject();
+    project.profile = profileSnapshot(profile);
+    const html = generateHtml(project);
+    expect(html.match(/opencounter/g)).toHaveLength(1);
+
+    project.profile = null;
+    expect(generateHtml(project).match(/opencounter/g)).toHaveLength(1);
+  });
+});
