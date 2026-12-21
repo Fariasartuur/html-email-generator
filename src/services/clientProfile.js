@@ -101,6 +101,8 @@ export function normalizeProfile(raw, readFile = () => undefined) {
       utm: {
         source: String(utm.source ?? "salesforce"),
         medium: String(utm.medium ?? "email"),
+        // campanha padrão opcional, ex.: "%%Emailname_%%" (variável do SFMC)
+        ...(utm.campaign ? { campaign: String(utm.campaign) } : {}),
       },
     },
     header: normalizeSection(raw.header, readFile, "header"),
@@ -112,7 +114,10 @@ export function normalizeProfile(raw, readFile = () => undefined) {
   };
 }
 
-/** Configurações do projeto a partir do perfil, mantendo o utm_campaign atual. */
+/**
+ * Configurações do projeto a partir do perfil. O utm_campaign já preenchido
+ * no projeto é mantido; se estiver vazio, usa a campanha padrão do perfil.
+ */
 export function settingsFromProfile(profile, currentSettings = {}) {
   return {
     ...currentSettings,
@@ -121,7 +126,7 @@ export function settingsFromProfile(profile, currentSettings = {}) {
     utmContentPattern: profile.settings.utmContentPattern,
     utm: {
       ...profile.settings.utm,
-      campaign: currentSettings.utm?.campaign || "",
+      campaign: currentSettings.utm?.campaign || profile.settings.utm.campaign || "",
     },
   };
 }
