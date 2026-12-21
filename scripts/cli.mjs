@@ -217,6 +217,7 @@ async function cmdCheckProfile({ positional }) {
   log(`  utm_source=${profile.settings.utm.source} utm_medium=${profile.settings.utm.medium} · utm_content: ${profile.settings.utmContentPattern}`);
   log(`  header: ${describe(profile.header)}`);
   log(`  footer: ${describe(profile.footer)}`);
+  log(`  layout: ${profile.layout ? `HTML (${profile.layout.html.length} caracteres, com {{EMAIL}})` : "nenhum"}`);
   if (profile.sfmc.contentBuilderFolder) log(`  pasta no Content Builder: ${profile.sfmc.contentBuilderFolder}`);
 }
 
