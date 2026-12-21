@@ -12,6 +12,10 @@ export const PROVIDERS = [
         label: 'Gmail',
     },
     {
+        id: 'apple-mail',
+        label: 'Apple Mail',
+    },
+    {
         id: 'yahoo',
         label: 'Yahoo',
     },
@@ -88,84 +92,4 @@ export const uniqueIssues = (issues = [], getKey) => {
     })
 }
 
-export const checkSalesforceUnsubscribe = (html) => {
-    if (!html?.trim()) {
-        return false
-    }
-
-    const doc = new DOMParser().parseFromString(
-        html,
-        'text/html'
-    )
-
-    const links = [...doc.querySelectorAll('a')]
-
-    const patterns = [
-        'unsubscribe',
-        'unsub',
-        'descadastr',
-        'optout',
-        'opt-out',
-        'opt_out',
-        '%%unsub_center_url%%',
-        'unsub_center_url',
-        'unsubscribepage',
-    ]
-
-    return links.some((link) => {
-        const href =
-            link.getAttribute('href') || ''
-
-        const text =
-            link.textContent || ''
-
-        const title =
-            link.getAttribute('title') || ''
-
-        const ariaLabel =
-            link.getAttribute('aria-label') || ''
-
-        const content = [
-            href,
-            text,
-            title,
-            ariaLabel,
-        ]
-            .join(' ')
-            .toLowerCase()
-
-        return patterns.some((pattern) =>
-            content.includes(pattern.toLowerCase())
-        )
-    })
-}
-
-export const checkSalesforceOpenTracking = (html) => {
-    if (!html?.trim()) {
-        return false
-    }
-
-    const doc = new DOMParser().parseFromString(
-        html,
-        'text/html'
-    )
-
-    const customTags = [
-        ...doc.querySelectorAll('custom'),
-    ]
-
-    const foundWithDom = customTags.some((tag) => {
-        const name =
-            tag.getAttribute('name') || ''
-
-        return name.toLowerCase() === 'opencounter'
-    })
-
-    if (foundWithDom) {
-        return true
-    }
-
-    return /<custom\b[^>]*\bname\s*=\s*["']opencounter["'][^>]*>/i.test(
-        html
-    )
-}
+// As validações do SFMC (descadastro, opencounter, endereço) ficam em sfmcAudit.js.
