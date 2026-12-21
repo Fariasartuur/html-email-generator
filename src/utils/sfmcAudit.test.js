@@ -99,10 +99,10 @@ describe("refineAudit", () => {
     expect(refined.responsive[0].message).toMatch(/umlinkmuitolongo/);
   });
 
-  it("acessibilidade: mantém contraste, recalcula a nota", () => {
+  it("acessibilidade: mantém contraste e o aviso de <title>, recalcula a nota", () => {
     expect(refined.accessibility.errors.map((i) => i.rule)).toEqual(["low-contrast"]);
-    expect(refined.accessibility.warnings).toEqual([]);
-    expect(refined.accessibility.score).toBe(88);
+    expect(refined.accessibility.warnings.map((i) => i.rule)).toEqual(["missing-title"]);
+    expect(refined.accessibility.score).toBe(82);
   });
 
   it("não esconde descadastro ausente quando não há nada", () => {
