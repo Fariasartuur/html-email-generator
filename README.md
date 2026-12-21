@@ -21,6 +21,7 @@ Ferramenta para automatizar a montagem de blocos HTML de email marketing (tabela
 - **Perfis de cliente** com header/footer fixos (HTML ou bloco do Content Builder via `ContentBlockByKey`), largura, base URL e UTMs: importáveis/exportáveis em `.zip` — veja [docs/perfis-de-cliente.md](docs/perfis-de-cliente.md)
 - **Autosave**: o projeto aberto fica salvo no navegador e volta ao recarregar a página
 - **Blocos livres**: AMPscript (vai para o topo do HTML) e HTML personalizado
+- **Preview das fatias**: miniaturas na lista de blocos; ao clicar numa imagem, o painel mostra a fatia na largura final (com fundo claro/escuro/xadrez) e, nos grupos, a linha inteira com as larguras — clicar numa imagem da linha abre a configuração dela
 - **Drag-and-drop em dois níveis**: reordenar blocos, e reordenar imagens dentro de um grupo
 - **Sistema de links por imagem**: UTM automática (herdando configuração global do projeto; aceita URL completa, como um link de reserva, e substitui UTMs antigas), link customizado, ou sem link. Variáveis do SFMC como `%%Emailname_%%` são mantidas sem codificar
 - **Configurações do projeto**: largura padrão, URL base, parâmetros UTM (source/medium/campaign)

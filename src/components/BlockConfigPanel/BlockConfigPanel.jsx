@@ -1,4 +1,5 @@
-import { calculateBlockWidths } from '../../utils/rounding'
+import { blockFinalWidths, calculateBlockWidths } from '../../utils/rounding'
+import RowPreview from '../ImagePreview/RowPreview'
 import ImageConfigPanel from '../ImageConfigPanel/ImageConfigPanel'
 import AmpConfigPanel from '../AmpConfigPanel/AmpConfigPanel'
 import RawHtmlConfigPanel from '../RawHtmlConfigPanel/RawHtmlConfigPanel'
@@ -41,6 +42,7 @@ const BlockConfigPanel = ({
     block,
     onChangeBlock,
     onDeleteBlock,
+    onSelectImage,
 }) => {
 
     const handleFieldChange = (field, value) => {
@@ -103,6 +105,7 @@ const BlockConfigPanel = ({
                 <ImageConfigPanel
                     image={image}
                     onChange={handleSingleImageChange}
+                    finalWidth={blockFinalWidths({ ...block, images: [image] })[0]}
                 />
 
             </div>
@@ -205,10 +208,12 @@ const BlockConfigPanel = ({
 
 
                 {finalWidths.length > 0 && (
-                    <p className={styles.hint}>
-                        Larguras finais: {finalWidths.join(' · ')} px
-                        (soma {finalWidths.reduce((a, b) => a + b, 0)} px)
-                    </p>
+                    <RowPreview
+                        block={block}
+                        widths={finalWidths}
+                        targetWidth={block.targetWidth}
+                        onSelectImage={onSelectImage}
+                    />
                 )}
 
 
@@ -221,8 +226,8 @@ const BlockConfigPanel = ({
 
 
                 <p className={styles.hint}>
-                    Clique numa imagem na lista à esquerda
-                    para editar o link e o alt dela.
+                    Clique numa imagem no preview da linha (ou na
+                    lista à esquerda) para editar o link e o alt dela.
                 </p>
 
             </div>

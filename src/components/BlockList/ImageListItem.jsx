@@ -1,6 +1,7 @@
 import { useSortable } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
 
+import Thumb from '../ImagePreview/Thumb'
 import styles from './ImageListItem.module.css'
 
 const ImageListItem = ({
@@ -55,9 +56,7 @@ const ImageListItem = ({
                 {String(index + 1).padStart(2, '0')}
             </span>
 
-            <span className={styles.imageIcon}>
-                🖼️
-            </span>
+            <Thumb url={image.url} size={24} />
 
             <span className={styles.imageName}>
                 {image.alt ||

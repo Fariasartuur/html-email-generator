@@ -78,3 +78,21 @@ export function distributeInteger(values) {
 export function calculateSingleWidth(targetWidth) {
   return Number.isFinite(targetWidth) && targetWidth > 0 ? Math.round(targetWidth) : 0;
 }
+
+/**
+ * Larguras finais das imagens de um bloco de imagem, na mesma regra usada
+ * pelo htmlGenerator (single = targetWidth; group = proporcional, inteiro).
+ * Usado pelos previews da interface.
+ *
+ * @param {object} block
+ * @returns {number[]} uma largura por imagem renderizada
+ */
+export function blockFinalWidths(block) {
+  if (!block?.images?.length) return [];
+  if (block.type === "single") return [calculateSingleWidth(block.targetWidth)];
+  return calculateBlockWidths(
+    block.images.map((image) => image.originalWidth || 0),
+    block.sourceWidth,
+    block.targetWidth
+  ).widths;
+}

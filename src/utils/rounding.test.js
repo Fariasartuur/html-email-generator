@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { calculateBlockWidths, calculateSingleWidth, distributeInteger } from "./rounding";
+import { blockFinalWidths, calculateBlockWidths, calculateSingleWidth, distributeInteger } from "./rounding";
+import { generateHtml } from "../services/htmlGenerator";
+import { makeDefaultProject } from "../services/project";
 
 const sum = (values) => values.reduce((acc, v) => acc + v, 0);
 
@@ -55,5 +57,24 @@ describe("calculateSingleWidth", () => {
 describe("distributeInteger", () => {
   it("preserva a soma arredondada", () => {
     expect(sum(distributeInteger([10.5, 10.5, 10.5, 10.5]))).toBe(42);
+  });
+});
+
+
+describe("blockFinalWidths", () => {
+  const img = (w) => ({ id: String(w), url: "x.png", originalWidth: w, originalHeight: 10, alt: "", link: { mode: "none" } });
+
+  it("bate com as larguras do HTML gerado", () => {
+    const group = { id: "g", type: "group", sourceWidth: null, targetWidth: 600, images: [img(333), img(334), img(333)] };
+    const single = { id: "s", type: "single", sourceWidth: null, targetWidth: 600, images: [img(1200)] };
+    const project = makeDefaultProject();
+    project.blocks = [single, group];
+    const fromHtml = [...generateHtml(project).matchAll(/<td width="(\d+)">/g)].map((m) => Number(m[1]));
+    expect([...blockFinalWidths(single), ...blockFinalWidths(group)]).toEqual(fromHtml);
+  });
+
+  it("bloco sem imagens", () => {
+    expect(blockFinalWidths({ type: "group", images: [] })).toEqual([]);
+    expect(blockFinalWidths(null)).toEqual([]);
   });
 });

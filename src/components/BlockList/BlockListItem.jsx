@@ -3,6 +3,7 @@ import { CSS } from '@dnd-kit/utilities'
 
 import ImageList from './ImageList'
 
+import Thumb from '../ImagePreview/Thumb'
 import styles from './BlockListItem.module.css'
 
 const BLOCK_INFO = {
@@ -91,9 +92,13 @@ const BlockListItem = ({
                     {String(index + 1).padStart(2, '0')}
                 </span>
 
-                <span className={styles.blockIcon}>
-                    {info.icon}
-                </span>
+                {block.type === 'single' ? (
+                    <Thumb url={block.images?.[0]?.url} size={30} fallback={info.icon} />
+                ) : (
+                    <span className={styles.blockIcon}>
+                        {info.icon}
+                    </span>
+                )}
 
                 <span className={styles.blockLabel}>
                     {info.label}

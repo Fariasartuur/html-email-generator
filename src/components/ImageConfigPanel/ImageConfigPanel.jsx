@@ -1,5 +1,7 @@
 import { useState } from 'react'
 import { getImageDimensions } from '../../services/imageUtils'
+import SlicePreview from '../ImagePreview/SlicePreview'
+import RowPreview from '../ImagePreview/RowPreview'
 import styles from './ImageConfigPanel.module.css'
 
 /**
@@ -7,8 +9,13 @@ import styles from './ImageConfigPanel.module.css'
  *
  * Formulário de edição de uma imagem: URL (com leitura automática de
  * dimensões), alt text, e o link (UTM Global / Custom / Sem link).
+ * No fim, o preview da fatia na largura final e, se a imagem fizer parte
+ * de um grupo, a linha inteira (clicar numa imagem troca a seleção).
+ *
+ * @param {number} [finalWidth] largura com que a imagem sai no email
+ * @param {{ block, widths, targetWidth, onSelectImage }} [row] contexto do grupo
  */
-const ImageConfigPanel = ({ image, onChange }) => {
+const ImageConfigPanel = ({ image, onChange, finalWidth, row }) => {
     const [isLoadingDimensions, setIsLoadingDimensions] = useState(false)
     const [dimensionsError, setDimensionsError] = useState(null)
 
@@ -124,6 +131,19 @@ const ImageConfigPanel = ({ image, onChange }) => {
 
             {image.link.mode === 'none' && (
                 <p className={styles.hint}>Essa imagem não terá link (href="#").</p>
+            )}
+
+            <SlicePreview image={image} finalWidth={finalWidth} />
+
+            {row && row.block.images.length > 1 && (
+                <RowPreview
+                    block={row.block}
+                    widths={row.widths}
+                    targetWidth={row.targetWidth}
+                    selectedImageId={image.id}
+                    onSelectImage={row.onSelectImage}
+                    compact
+                />
             )}
         </div>
     )

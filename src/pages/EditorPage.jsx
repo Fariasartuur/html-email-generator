@@ -19,6 +19,7 @@ import NewProjectModal from '../components/NewProjectModal/NewProjectModal'
 import BulkPasteModal from '../components/BulkPasteModal/BulkPasteModal'
 import SlicerModal from '../components/SlicerModal/SlicerModal'
 import { listEmptyImageSlots } from '../services/autoLayout'
+import { blockFinalWidths } from '../utils/rounding'
 
 import styles from './EditorPage.module.css'
 
@@ -383,6 +384,11 @@ const EditorPage = () => {
             (image) => image.id === selectedImageId
         ) || null
 
+    // largura com que a imagem selecionada sai no email (para o preview da fatia)
+    const selectedImageFinalWidth = selectedImage
+        ? blockFinalWidths(selectedBlock)[selectedBlock.images.indexOf(selectedImage)]
+        : undefined
+
     const html = generateHtml(currentProject)
     // preview troca blocos do SFMC (ContentBlockByKey) por uma faixa indicativa
     const previewHtml = generateHtml(currentProject, { preview: true })
@@ -484,6 +490,7 @@ const EditorPage = () => {
     }}>
                     {selectedImage && selectedBlock ? (
                         <ImageConfigPanel
+                            key={selectedImage.id}
                             image={selectedImage}
                             onChange={(updatedImage) =>
                                 handleChangeImage(
@@ -491,6 +498,13 @@ const EditorPage = () => {
                                     updatedImage
                                 )
                             }
+                            finalWidth={selectedImageFinalWidth}
+                            row={selectedBlock.type === 'group' ? {
+                                block: selectedBlock,
+                                widths: blockFinalWidths(selectedBlock),
+                                targetWidth: selectedBlock.targetWidth,
+                                onSelectImage: (imageId) => setSelectedImageId(imageId),
+                            } : undefined}
                         />
 
                     ) : selectedBlock ? (
@@ -501,6 +515,7 @@ const EditorPage = () => {
                             onDeleteBlock={() =>
                                 handleDeleteBlock(selectedBlock.id)
                             }
+                            onSelectImage={(imageId) => setSelectedImageId(imageId)}
                         />
 
                     ) : (
